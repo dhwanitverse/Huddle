@@ -29,7 +29,7 @@ import {
   Send,
 } from "lucide-react";
 import { Brand, Avatar } from "../components/Identity";
-import AdaptiveNavbar from "../components/AdaptiveNavbar";
+import ArchitecturalHeader from "../components/ArchitecturalHeader";
 import ExperienceStudio from "../components/ExperienceStudio";
 import { api, ago, imageSrc } from "../services/api";
 import { useSession } from "../context/Session";
@@ -642,8 +642,8 @@ export default function Landing() {
 
   return (
     <div className="hf-root" id="top">
-      {/* Huddle Adaptive Navigation Dock */}
-      <AdaptiveNavbar />
+      {/* Huddle — The Architectural Header */}
+      <ArchitecturalHeader />
 
       <main>
         {/* Preserved Hero Constellation (10 curated editorial images) */}
