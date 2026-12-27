@@ -37,12 +37,12 @@ import { useSession } from "../context/Session";
 import "../styles/flagship.css";
 
 const INTERESTS = [
+  { label: "Artificial Intelligence", q: "AI", icon: Sparkles },
   { label: "Technology", q: "Technology", icon: Cpu },
-  { label: "Artificial intelligence", q: "AI", icon: Sparkles },
+  { label: "Web Development", q: "Web", icon: Code2 },
   { label: "Design", q: "Design", icon: Palette },
   { label: "Photography", q: "Photography", icon: Camera },
   { label: "Gaming", q: "Gaming", icon: Gamepad2 },
-  { label: "Development", q: "Web", icon: Code2 },
   { label: "Education", q: "Education", icon: GraduationCap },
   { label: "Lifestyle", q: "Lifestyle", icon: Coffee },
   { label: "Creativity", q: "Creative", icon: Lightbulb },
@@ -51,27 +51,27 @@ const INTERESTS = [
 const STORY_SCENES = [
   {
     id: "express",
-    num: "SCENE 01",
-    title: "Express yourself",
-    desc: "Share a quick thought, high-resolution photograph, short video clip or multi-page PDF slide deck from one calm composer.",
+    num: "SCENE 01 — EXPRESS",
+    title: "Your thoughts deserve more than a character limit.",
+    desc: "Rich post composer with image, video and PDF slide publishing plus emoji interactions.",
   },
   {
     id: "discover",
-    num: "SCENE 02",
-    title: "Discover your world",
-    desc: "Move effortlessly through curated topics, hashtags and real discussions without algorithmic clutter or endless noise.",
+    num: "SCENE 02 — DISCOVER",
+    title: "Find something worth your attention.",
+    desc: "Move effortlessly through community discussions, interest-based content and creator discovery.",
   },
   {
     id: "connect",
-    num: "SCENE 03",
-    title: "Make connections",
-    desc: "Take meaningful public threads into private one-on-one conversations with a focused, distraction-free messaging workspace.",
+    num: "SCENE 03 — CONNECT",
+    title: "Turn conversations into connections.",
+    desc: "Private direct messaging with focused conversation previews inside a calm two-pane workspace.",
   },
   {
-    id: "identity",
-    num: "SCENE 04",
-    title: "Own your identity",
-    desc: "Shape your personal corner of Huddle with a cropped 3:1 cover banner, avatar, biography and organized media tabs.",
+    id: "belong",
+    num: "SCENE 04 — BELONG",
+    title: "Make the internet feel a little more like you.",
+    desc: "Personalized profile with a cropped 3:1 cover banner, avatar, biography, posts and saved bookmarks.",
   },
 ];
 
@@ -396,15 +396,17 @@ export default function Landing() {
           <div className="hf-hero-atmosphere" aria-hidden="true" />
           <div className="hf-wrap hf-hero-grid">
             <div>
-              <p className="hf-eyebrow hf-stagger-1">The internet, made human.</p>
+              <p className="hf-eyebrow hf-stagger-1">The human side of the internet</p>
               <h1 className="hf-hero-title hf-stagger-2">
                 Different minds.
                 <br />
-                <span className="hf-hero-accent">One place.</span>
+                Infinite perspectives.
+                <br />
+                <span className="hf-hero-accent">One Huddle.</span>
               </h1>
               <p className="hf-hero-sub hf-stagger-3">
-                A space for curious minds, creators and everyday conversations. Share
-                your world, discover new perspectives and find people who get you.
+                A new space for the things you love, the ideas you believe in, and the
+                people you haven&apos;t met yet.
               </p>
               <div className="hf-hero-ctas hf-stagger-4">
                 <Link to="/signup" className="hf-btn-primary hf-btn-lg">
@@ -412,7 +414,7 @@ export default function Landing() {
                   <ArrowRight size={17} />
                 </Link>
                 <Link to="/feed" className="hf-btn-outline">
-                  Explore Huddle
+                  Discover Huddle
                 </Link>
               </div>
             </div>
@@ -568,9 +570,11 @@ export default function Landing() {
         <section className="hf-section" id="community">
           <div className="hf-wrap">
             <Reveal className="hf-sec-head is-wide">
-              <h2>The world looks different through someone else&apos;s eyes.</h2>
+              <p className="hf-eyebrow" style={{ marginBottom: 14 }}>The community is alive</p>
+              <h2>See the world differently.</h2>
               <p>
-                Real posts, photography, notes and threads shared openly by the Huddle community.
+                Every person brings a different perspective. Discover the stories, ideas
+                and conversations that make Huddle worth exploring.
               </p>
             </Reveal>
 
@@ -647,7 +651,7 @@ export default function Landing() {
         <section className="hf-section hf-section-elevated" id="experience">
           <div className="hf-wrap">
             <Reveal className="hf-sec-head">
-              <h2>More than a feed.</h2>
+              <h2>Social, reimagined around you.</h2>
               <p>Every part of Huddle is crafted to feel immediate, expressive and calm.</p>
             </Reveal>
 
@@ -688,7 +692,7 @@ export default function Landing() {
         <section className="hf-section">
           <div className="hf-wrap">
             <Reveal className="hf-sec-head">
-              <h2>Built around you.</h2>
+              <h2>Everything feels more connected.</h2>
               <p>Thoughtful interactions designed for real people and everyday creativity.</p>
             </Reveal>
 
@@ -785,7 +789,7 @@ export default function Landing() {
         <section className="hf-section hf-section-elevated" id="discover">
           <div className="hf-wrap">
             <Reveal className="hf-sec-head is-wide">
-              <h2>Whatever you&apos;re into, there&apos;s a conversation waiting.</h2>
+              <h2>Curiosity looks good on you.</h2>
               <p>Jump straight into the topics that matter most to you.</p>
             </Reveal>
 
@@ -815,13 +819,11 @@ export default function Landing() {
           <div className="hf-wrap hf-statement-inner">
             <Reveal>
               <h2>
-                <span>Less noise.</span>
-                <span className="is-dim">More meaning.</span>
-                <span>Real connections.</span>
+                <span>The internet is bigger</span>
+                <span className="is-dim">than your algorithm.</span>
               </h2>
               <p>
-                Huddle is built for people who want to share ideas, discover new
-                perspectives and have conversations that matter.
+                Find your people. Find your perspective. Find your Huddle.
               </p>
             </Reveal>
           </div>
@@ -831,7 +833,7 @@ export default function Landing() {
         <section className="hf-section hf-section-elevated">
           <div className="hf-wrap hf-trust-grid">
             <Reveal className="hf-sec-head" style={{ marginBottom: 0 }}>
-              <h2>Your space. Your rules.</h2>
+              <h2>Your world. Your rules.</h2>
               <p>
                 Built with straightforward account controls and modern authentication
                 — only promising what Huddle actually implements.
@@ -885,14 +887,14 @@ export default function Landing() {
               </div>
             )}
             <h2>
-              Good things happen
+              The next great conversation
               <br />
-              when people Huddle.
+              starts with you.
             </h2>
-            <p>Your ideas deserve a place. Your people are waiting.</p>
+            <p>Bring your ideas, your curiosity and your perspective. There is a place for all of it on Huddle.</p>
             <div className="hf-hero-ctas" style={{ justifyContent: "center" }}>
               <Link to="/signup" className="hf-btn-primary hf-btn-lg">
-                <span>Join Huddle</span>
+                <span>Join Huddle — It&apos;s free</span>
                 <ArrowRight size={17} />
               </Link>
               <Link to="/feed" className="hf-btn-outline">
@@ -962,6 +964,10 @@ export default function Landing() {
                 <span>Back to top</span>
               </button>
             </div>
+          </div>
+
+          <div className="hf-footer-mega" aria-hidden="true">
+            Huddle.
           </div>
         </div>
       </footer>

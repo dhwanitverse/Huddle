@@ -1,19 +1,19 @@
 /* Huddle — Flagship Homepage Design System (scoped .hf-*) */
 
 .hf-root {
-  --hf-canvas: #f8f9fc;
+  --hf-canvas: #fafafc;
   --hf-elevated: #ffffff;
-  --hf-secondary: #eef0f6;
-  --hf-text: #111318;
-  --hf-muted: #626774;
-  --hf-accent: #3155f5;
-  --hf-highlight: #4263ff;
-  --hf-accent-soft: rgba(49, 85, 245, 0.1);
-  --hf-border: rgba(17, 19, 24, 0.09);
-  --hf-border-strong: rgba(17, 19, 24, 0.18);
-  --hf-glass: rgba(248, 249, 252, 0.78);
-  --hf-shadow: 0 24px 60px -28px rgba(17, 19, 24, 0.16);
-  --hf-glow: rgba(49, 85, 245, 0.14);
+  --hf-secondary: #f0f2f7;
+  --hf-text: #101217;
+  --hf-muted: #626775;
+  --hf-accent: #3454f5;
+  --hf-highlight: #4965ff;
+  --hf-accent-soft: rgba(52, 84, 245, 0.1);
+  --hf-border: rgba(16, 18, 23, 0.08);
+  --hf-border-strong: rgba(16, 18, 23, 0.16);
+  --hf-glass: rgba(250, 250, 252, 0.78);
+  --hf-shadow: 0 28px 70px -28px rgba(16, 18, 23, 0.16);
+  --hf-glow: rgba(52, 84, 245, 0.15);
 
   min-height: 100vh;
   background: var(--hf-canvas);
@@ -25,19 +25,19 @@
 }
 
 [data-theme="dark"] .hf-root {
-  --hf-canvas: #08090b;
-  --hf-elevated: #111318;
-  --hf-secondary: #181b21;
-  --hf-text: #f5f5f7;
-  --hf-muted: #969aa5;
-  --hf-accent: #4263ff;
-  --hf-highlight: #8294ff;
-  --hf-accent-soft: rgba(66, 99, 255, 0.15);
-  --hf-border: rgba(255, 255, 255, 0.08);
-  --hf-border-strong: rgba(255, 255, 255, 0.18);
-  --hf-glass: rgba(17, 19, 24, 0.76);
-  --hf-shadow: 0 32px 80px -28px rgba(0, 0, 0, 0.85);
-  --hf-glow: rgba(66, 99, 255, 0.22);
+  --hf-canvas: #07080a;
+  --hf-elevated: #0c0e12;
+  --hf-secondary: #13161c;
+  --hf-text: #f7f8fa;
+  --hf-muted: #989ca8;
+  --hf-accent: #4965ff;
+  --hf-highlight: #8d9eff;
+  --hf-accent-soft: rgba(73, 101, 255, 0.14);
+  --hf-border: rgba(255, 255, 255, 0.07);
+  --hf-border-strong: rgba(255, 255, 255, 0.16);
+  --hf-glass: rgba(12, 14, 18, 0.76);
+  --hf-shadow: 0 36px 90px -30px rgba(0, 0, 0, 0.9);
+  --hf-glow: rgba(73, 101, 255, 0.24);
 }
 
 .hf-wrap {
@@ -351,11 +351,11 @@
 }
 
 .hf-hero-title {
-  margin: 0 0 24px;
-  font-size: clamp(3rem, 6.2vw, 5.4rem);
+  margin: 0 0 26px;
+  font-size: clamp(3rem, 6.8vw, 6.4rem);
   font-weight: 800;
-  line-height: 0.98;
-  letter-spacing: -0.052em;
+  line-height: 0.96;
+  letter-spacing: -0.056em;
   color: var(--hf-text);
 }
 
@@ -1219,6 +1219,20 @@
   grid-template-columns: 1.6fr repeat(3, minmax(0, 1fr));
   gap: 36px;
   padding-bottom: 48px;
+}
+
+.hf-footer-mega {
+  margin-top: 28px;
+  font-size: clamp(4.2rem, 17vw, 15rem);
+  font-weight: 800;
+  line-height: 0.84;
+  letter-spacing: -0.065em;
+  color: var(--hf-text);
+  opacity: 0.06;
+  user-select: none;
+  pointer-events: none;
+  text-align: center;
+  overflow: hidden;
 }
 
 .hf-footer-wordmark {
