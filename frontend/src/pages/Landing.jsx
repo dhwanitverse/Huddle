@@ -694,16 +694,31 @@ export default function Landing() {
           </section>
         )}
 
-        {/* 02 & 03 — The Community Editorial + Discovery Control Center */}
-        <section className="hf-section" id="community">
+        {/* 02 & 03 — The Community Editorial Spread */}
+        <section className="hc-section" id="community">
           <div className="hf-wrap">
-            <Reveal className="hf-sec-head is-wide">
-              <p className="hf-eyebrow" style={{ marginBottom: 14 }}>The world inside Huddle</p>
-              <h2>Different perspectives. Endless discoveries.</h2>
-              <p>
-                A collection of ideas, creativity and conversations from the people who
-                make Huddle what it is.
-              </p>
+            <Reveal className="hc-head">
+              <div>
+                <p className="hf-eyebrow" style={{ marginBottom: 14 }}>The world inside Huddle</p>
+                <h2>
+                  Different perspectives.
+                  <br />
+                  Endless discoveries.
+                </h2>
+              </div>
+              <div className="hc-head-right">
+                <p>
+                  A curated collection of ideas, photography and conversations from the
+                  people who make Huddle what it is.
+                </p>
+                <Link
+                  to={activeTab === "For You" ? "/feed" : `/feed?q=${encodeURIComponent(activeTab)}`}
+                  className="hc-explore-link"
+                >
+                  <span>Explore the Community</span>
+                  <ArrowRight size={16} />
+                </Link>
+              </div>
             </Reveal>
 
             <div className="hf-rail-wrap" role="tablist" aria-label="Filter community preview">
@@ -721,135 +736,155 @@ export default function Landing() {
               ))}
             </div>
 
-            <div className="hf-editorial-grid">
-              {loading ? (
-                <>
-                  <div className="hf-skeleton hf-ed-feature" />
-                  <div className="hf-skeleton hf-ed-half" />
-                  <div className="hf-skeleton hf-ed-half" />
-                </>
-              ) : error ? (
-                <div className="hf-empty-state">
-                  Could not load community posts right now. Open the feed to retry.
-                </div>
-              ) : filteredPosts.length === 0 ? (
-                <div className="hf-empty-state">
-                  No public posts yet. Join Huddle and start the first conversation.
-                </div>
-              ) : (
-                filteredPosts.map((post, idx) => {
-                  const media = extractMedia(post);
-                  const isVideo = post?.attachment?.kind === "video";
-                  const isPdf = post?.attachment?.kind === "document";
+            {loading ? (
+              <div className="hc-spread">
+                <div className="hf-skeleton hc-lead" />
+                <div className="hf-skeleton" style={{ gridColumn: "span 5", height: 460 }} />
+              </div>
+            ) : error ? (
+              <div className="hf-empty-state">
+                Could not load community posts right now. Open the feed to retry.
+              </div>
+            ) : filteredPosts.length === 0 ? (
+              <div className="hf-empty-state">
+                No public posts yet. Join Huddle and start the first conversation.
+              </div>
+            ) : (() => {
+              const leadPost =
+                filteredPosts.find((p) => extractMedia(p)) || filteredPosts[0];
+              const remaining = filteredPosts.filter((p) => p._id !== leadPost?._id);
+              const sidePosts = remaining.slice(0, 3);
+              const trioPosts = remaining.slice(3, 6);
+              const leadMedia = extractMedia(leadPost);
 
-                  if (idx === 0 && media) {
-                    return (
-                      <article
-                        key={post._id}
-                        className="hf-ed-card hf-ed-feature hf-ed-photo-overlay hf-ed-clickable"
-                        onClick={() => navigate("/feed")}
-                      >
+              return (
+                <>
+                  <div className="hc-spread">
+                    <article
+                      className="hc-lead"
+                      onClick={() => navigate("/feed")}
+                    >
+                      {leadMedia && (
                         <img
-                          src={media}
-                          alt={`Post by @${post.authorUsername}`}
-                          className="hf-ed-bg"
+                          src={leadMedia}
+                          alt={`Post by @${leadPost.authorUsername}`}
                           loading="lazy"
                         />
-                        <div className="hf-ed-scrim" aria-hidden="true" />
-                        <div className="hf-ed-overlay-body">
+                      )}
+                      <div className="hc-lead-scrim" aria-hidden="true" />
+                      <div className="hc-lead-body">
+                        <Link
+                          to={`/u/${leadPost.authorUsername}`}
+                          className="hf-person-row"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <Avatar name={leadPost.authorUsername} size={36} src={leadPost.authorAvatarUrl} />
+                          <div className="hf-person-meta">
+                            <strong style={{ color: "#f6f7f9" }}>@{leadPost.authorUsername}</strong>
+                            <span style={{ color: "rgba(246,247,249,0.75)" }}>{ago(leadPost.createdAt)}</span>
+                          </div>
+                        </Link>
+                        {leadPost.text && (
+                          <p>
+                            {leadPost.text.length > 200
+                              ? `${leadPost.text.slice(0, 200)}…`
+                              : leadPost.text}
+                          </p>
+                        )}
+                        <div className="hc-lead-meta">
+                          <div className="hf-ed-counts">
+                            <span><Heart size={14} /> {leadPost.likeCount ?? 0}</span>
+                            <span><MessageCircle size={14} /> {leadPost.commentCount ?? 0}</span>
+                          </div>
+                        </div>
+                      </div>
+                    </article>
+
+                    <div className="hc-side-list">
+                      {sidePosts.map((post) => {
+                        const thumb = extractMedia(post);
+                        const isVideo = post?.attachment?.kind === "video";
+                        const isPdf = post?.attachment?.kind === "document";
+                        return (
+                          <article
+                            key={post._id}
+                            className={`hc-side-row ${thumb ? "" : "is-text-only"}`}
+                            onClick={() => navigate("/feed")}
+                          >
+                            <div className="hc-side-copy">
+                              <Link
+                                to={`/u/${post.authorUsername}`}
+                                className="hf-person-row"
+                                onClick={(e) => e.stopPropagation()}
+                              >
+                                <Avatar name={post.authorUsername} size={24} src={post.authorAvatarUrl} />
+                                <span style={{ fontSize: "0.78rem", fontWeight: 600, color: "var(--hf-muted)" }}>
+                                  @{post.authorUsername} · {ago(post.createdAt)}
+                                </span>
+                              </Link>
+                              <p>
+                                {post.text ||
+                                  (isVideo
+                                    ? "Shared a video clip."
+                                    : isPdf
+                                      ? "Shared a PDF slide deck."
+                                      : "Shared a new update.")}
+                              </p>
+                              <div className="hc-side-foot">
+                                <span><Heart size={12} /> {post.likeCount ?? 0}</span>
+                                <span><MessageCircle size={12} /> {post.commentCount ?? 0}</span>
+                                {isVideo && <span><Play size={12} /> Video</span>}
+                                {isPdf && <span><FileText size={12} /> Slides</span>}
+                              </div>
+                            </div>
+                            {thumb && (
+                              <img
+                                src={thumb}
+                                alt={`Post by @${post.authorUsername}`}
+                                className="hc-side-thumb"
+                                loading="lazy"
+                              />
+                            )}
+                          </article>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {trioPosts.length > 0 && (
+                    <div className="hc-bottom-trio">
+                      {trioPosts.map((post) => (
+                        <article
+                          key={post._id}
+                          className="hc-trio-item"
+                          onClick={() => navigate("/feed")}
+                        >
                           <Link
                             to={`/u/${post.authorUsername}`}
                             className="hf-person-row"
                             onClick={(e) => e.stopPropagation()}
                           >
-                            <Avatar name={post.authorUsername} size={36} src={post.authorAvatarUrl} />
-                            <div className="hf-person-meta">
-                              <strong>@{post.authorUsername}</strong>
-                              <span>{ago(post.createdAt)}</span>
-                            </div>
+                            <Avatar name={post.authorUsername} size={24} src={post.authorAvatarUrl} />
+                            <span style={{ fontSize: "0.78rem", fontWeight: 600, color: "var(--hf-muted)" }}>
+                              @{post.authorUsername} · {ago(post.createdAt)}
+                            </span>
                           </Link>
-                          {post.text && (
-                            <p className="hf-ed-text">
-                              {post.text.length > 200 ? `${post.text.slice(0, 200)}…` : post.text}
-                            </p>
-                          )}
-                          <div className="hf-ed-counts" style={{ fontSize: "0.82rem" }}>
-                            <span><Heart size={14} /> {post.likeCount ?? 0}</span>
-                            <span><MessageCircle size={14} /> {post.commentCount ?? 0}</span>
-                          </div>
-                        </div>
-                      </article>
-                    );
-                  }
-
-                  const cls = idx <= 2 ? "hf-ed-half" : "hf-ed-third";
-                  return (
-                    <article
-                      key={post._id}
-                      className={`hf-ed-card ${cls} ${!media && !isVideo && !isPdf ? "hf-ed-quote" : ""} hf-ed-clickable`}
-                      onClick={() => navigate("/feed")}
-                    >
-                      <div>
-                        <Link
-                          to={`/u/${post.authorUsername}`}
-                          className="hf-person-row"
-                          style={{ marginBottom: 12 }}
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          <Avatar name={post.authorUsername} size={32} src={post.authorAvatarUrl} />
-                          <div className="hf-person-meta">
-                            <strong>@{post.authorUsername}</strong>
-                            <span>{ago(post.createdAt)}</span>
-                          </div>
-                        </Link>
-                        {post.text && (
-                          <p className="hf-ed-text">
-                            {post.text.length > 150 ? `${post.text.slice(0, 150)}…` : post.text}
+                          <p>
+                            {(post.text || "").length > 130
+                              ? `${post.text.slice(0, 130)}…`
+                              : post.text || "Shared media on Huddle."}
                           </p>
-                        )}
-                      </div>
-
-                      {media && (
-                        <img
-                          src={media}
-                          alt={`Post by @${post.authorUsername}`}
-                          className="hf-ed-media-sm"
-                          loading="lazy"
-                        />
-                      )}
-
-                      {isVideo && (
-                        <div className="hf-scene-box" style={{ display: "flex", alignItems: "center", gap: 10, padding: "12px 14px" }}>
-                          <Play size={16} style={{ color: "var(--hf-highlight)" }} />
-                          <span style={{ fontSize: "0.84rem", fontWeight: 500 }}>Video post</span>
-                        </div>
-                      )}
-
-                      {isPdf && (
-                        <div className="hf-scene-box" style={{ display: "flex", alignItems: "center", gap: 10, padding: "12px 14px" }}>
-                          <FileText size={16} style={{ color: "var(--hf-highlight)" }} />
-                          <span style={{ fontSize: "0.84rem", fontWeight: 500 }}>Document slides</span>
-                        </div>
-                      )}
-
-                      <div className="hf-ed-foot">
-                        <div className="hf-ed-counts">
-                          <span><Heart size={14} /> {post.likeCount ?? 0}</span>
-                          <span><MessageCircle size={14} /> {post.commentCount ?? 0}</span>
-                        </div>
-                      </div>
-                    </article>
-                  );
-                })
-              )}
-            </div>
-
-            <div style={{ marginTop: 34, display: "flex", justifyContent: "center" }}>
-              <Link to={activeTab === "For You" ? "/feed" : `/feed?q=${encodeURIComponent(activeTab)}`} className="hf-btn-primary hf-btn-lg">
-                <span>Explore the Community</span>
-                <ArrowRight size={17} />
-              </Link>
-            </div>
+                          <div className="hc-side-foot">
+                            <span><Heart size={12} /> {post.likeCount ?? 0}</span>
+                            <span><MessageCircle size={12} /> {post.commentCount ?? 0}</span>
+                          </div>
+                        </article>
+                      ))}
+                    </div>
+                  )}
+                </>
+              );
+            })()}
           </div>
         </section>
 
