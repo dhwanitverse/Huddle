@@ -13,6 +13,8 @@ export const User = model(
       email: { type: String, unique: true, required: true },
       passwordHash: { type: String, required: true, select: false },
       sessionVersion: { type: Number, default: 0 },
+      resetPasswordTokenHash: { type: String, select: false },
+      resetPasswordExpiresAt: { type: Date, select: false },
       avatarUrl: String,
       bannerUrl: String,
       displayName: { type: String, default: "" },

@@ -291,3 +291,98 @@ test("private conversations, profile media, bookmarks, notifications and account
   await observer.get("/api/users/sender").expect(404);
   assert.deepEqual((await recipient.get("/api/posts/saved")).body.data,[]);
 });
+
+test("forgot password and reset password flow", async () => {
+  const client = request.agent(app);
+  const credentials = {
+    username: "resetuser",
+    email: "resetuser@example.test",
+    password: randomBytes(12).toString("hex"),
+  };
+  await client.post("/api/auth/register").set(header).send(credentials).expect(201);
+  const login = await client.post("/api/auth/login").set(header).send(credentials).expect(200);
+  const oldCookie = login.headers["set-cookie"][0].split(";")[0];
+
+  // Unknown email returns same generic 200 without leaking a debug URL
+  const missingRes = await request(app)
+    .post("/api/auth/forgot-password")
+    .set(header)
+    .send({ email: "nobody@example.test" })
+    .expect(200);
+  assert.equal(missingRes.body.data.sent, true);
+  assert.equal(missingRes.body.data.debugResetUrl, undefined);
+
+  // Known email returns generic 200 + dev reset URL in test mode
+  const forgotRes = await request(app)
+    .post("/api/auth/forgot-password")
+    .set(header)
+    .send({ email: credentials.email })
+    .expect(200);
+  assert.equal(forgotRes.body.data.sent, true);
+  assert.equal(forgotRes.body.data.message, missingRes.body.data.message);
+  assert.ok(forgotRes.body.data.debugResetUrl);
+
+  const rawToken = new URL(forgotRes.body.data.debugResetUrl).searchParams.get("token");
+  assert.match(rawToken, /^[a-f0-9]{64}$/);
+
+  // Database stores only the hash, never the raw token
+  const storedUser = await User.findOne({ email: credentials.email }).select(
+    "+resetPasswordTokenHash +resetPasswordExpiresAt",
+  );
+  assert.ok(storedUser.resetPasswordTokenHash);
+  assert.notEqual(storedUser.resetPasswordTokenHash, rawToken);
+  assert.ok(storedUser.resetPasswordExpiresAt > new Date());
+
+  // Invalid token is rejected
+  const newPassword = randomBytes(12).toString("hex");
+  await request(app)
+    .post("/api/auth/reset-password")
+    .set(header)
+    .send({ token: "0".repeat(64), newPassword })
+    .expect(400);
+
+  // Valid token resets password and invalidates old session
+  await request(app)
+    .post("/api/auth/reset-password")
+    .set(header)
+    .send({ token: rawToken, newPassword })
+    .expect(200);
+
+  await request(app).get("/api/auth/me").set("Cookie", oldCookie).expect(401);
+  await request(app).post("/api/auth/login").set(header).send(credentials).expect(401);
+  await request(app)
+    .post("/api/auth/login")
+    .set(header)
+    .send({ email: credentials.email, password: newPassword })
+    .expect(200);
+
+  // Single-use token cannot be reused
+  await request(app)
+    .post("/api/auth/reset-password")
+    .set(header)
+    .send({ token: rawToken, newPassword: randomBytes(12).toString("hex") })
+    .expect(400);
+
+  // Expired token is rejected
+  const expiredRes = await request(app)
+    .post("/api/auth/forgot-password")
+    .set(header)
+    .send({ email: credentials.email })
+    .expect(200);
+  const expiredToken = new URL(expiredRes.body.data.debugResetUrl).searchParams.get("token");
+  await User.updateOne(
+    { email: credentials.email },
+    { $set: { resetPasswordExpiresAt: new Date(Date.now() - 1000) } },
+  );
+  await request(app)
+    .post("/api/auth/reset-password")
+    .set(header)
+    .send({ token: expiredToken, newPassword: randomBytes(12).toString("hex") })
+    .expect(400);
+
+  // Still strictly two MongoDB collections
+  const collections = (await mongoose.connection.db.listCollections().toArray())
+    .map((c) => c.name)
+    .sort();
+  assert.deepEqual(collections, ["posts", "users"]);
+});

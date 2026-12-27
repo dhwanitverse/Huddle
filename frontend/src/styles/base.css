@@ -435,6 +435,71 @@ button {
   color: var(--text);
 }
 
+.auth-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.auth-forgot-link {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #2563EB;
+  text-decoration: none;
+}
+
+.auth-forgot-link:hover {
+  text-decoration: underline;
+}
+
+.auth-success-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.auth-success-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-muted, rgba(37, 99, 235, 0.06));
+  color: var(--text);
+  font-size: 0.86rem;
+  line-height: 1.45;
+}
+
+.auth-success-banner svg {
+  flex-shrink: 0;
+  color: #2563EB;
+  margin-top: 1px;
+}
+
+.auth-dev-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px dashed #2563EB;
+  background: rgba(37, 99, 235, 0.05);
+  font-size: 0.8rem;
+  color: var(--muted, var(--text));
+}
+
+.auth-dev-preview strong {
+  color: var(--text);
+  font-size: 0.82rem;
+}
+
+.auth-dev-preview p {
+  margin: 0;
+  line-height: 1.4;
+}
+
 .auth-field input {
   width: 100%;
   padding: 10px 12px;

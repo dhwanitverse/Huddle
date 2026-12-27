@@ -1,8 +1,10 @@
+import crypto from "node:crypto";
 import { Router } from "express";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { rateLimit } from "express-rate-limit";
 import { User } from "../models/index.js";
+import { sendPasswordResetEmail } from "../services/email.js";
 import {
   cookieOptions,
   issue,
@@ -30,6 +32,14 @@ const limit = rateLimit({
   limit: 50,
   message: { error: "Too many attempts. Try again later." },
 });
+const resetLimit = rateLimit({
+  windowMs: 900000,
+  limit: 15,
+  message: { error: "Too many reset attempts. Try again later." },
+});
+const RESET_TTL_MS = 30 * 60 * 1000;
+const hashToken = (raw) =>
+  crypto.createHash("sha256").update(raw).digest("hex");
 auth.post("/register", limit, async (req, res) => {
   const data = register.parse(req.body);
   await User.create({
@@ -78,4 +88,87 @@ auth.post("/change-password", requireUser, async (req, res) => {
   if (!updated) throw fail(409, "Your password changed during this request. Sign in again.");
   issue(res, updated);
   res.json({ data: { changed: true } });
+});
+
+auth.post("/forgot-password", resetLimit, async (req, res) => {
+  const data = z.object({ email }).parse(req.body ?? {});
+  const genericMessage =
+    "If an account with that email exists, we've sent a password reset link.";
+
+  const user = await User.findOne({ email: data.email });
+  if (!user) {
+    return res.json({ data: { sent: true, message: genericMessage } });
+  }
+
+  const rawToken = crypto.randomBytes(32).toString("hex");
+  const tokenHash = hashToken(rawToken);
+  const expiresAt = new Date(Date.now() + RESET_TTL_MS);
+
+  await User.updateOne(
+    { _id: user._id },
+    {
+      $set: {
+        resetPasswordTokenHash: tokenHash,
+        resetPasswordExpiresAt: expiresAt,
+      },
+    },
+  );
+
+  const clientUrl = (process.env.CLIENT_URL || "http://localhost:5173").replace(
+    /\/$/,
+    "",
+  );
+  const resetUrl = `${clientUrl}/reset-password?token=${rawToken}`;
+
+  await sendPasswordResetEmail({
+    to: user.email,
+    username: user.username,
+    resetUrl,
+  });
+
+  const payload = { sent: true, message: genericMessage };
+  if (
+    process.env.NODE_ENV !== "production" &&
+    process.env.EXPOSE_RESET_URL !== "false"
+  ) {
+    payload.debugResetUrl = resetUrl;
+  }
+
+  res.json({ data: payload });
+});
+
+auth.post("/reset-password", resetLimit, async (req, res) => {
+  const schema = z.object({
+    token: z
+      .string()
+      .trim()
+      .regex(/^[a-f0-9]{64}$/i, "Reset token format is invalid."),
+    newPassword: password,
+  });
+  const data = schema.parse(req.body ?? {});
+  const tokenHash = hashToken(data.token);
+  const passwordHash = await bcrypt.hash(data.newPassword, 12);
+
+  const updated = await User.findOneAndUpdate(
+    {
+      resetPasswordTokenHash: tokenHash,
+      resetPasswordExpiresAt: { $gt: new Date() },
+    },
+    {
+      $set: { passwordHash },
+      $unset: { resetPasswordTokenHash: 1, resetPasswordExpiresAt: 1 },
+      $inc: { sessionVersion: 1 },
+    },
+    { returnDocument: "after" },
+  );
+
+  if (!updated) {
+    throw fail(
+      400,
+      "Reset link is invalid or has expired. Please request a new one.",
+    );
+  }
+
+  res.clearCookie("huddle", cookieOptions());
+  res.json({ data: { reset: true } });
 });
