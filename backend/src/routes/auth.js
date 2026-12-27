@@ -112,25 +112,57 @@ auth.post("/google", limit, async (req, res) => {
     );
   }
 
-  const { credential } = z
-    .object({ credential: z.string().trim().min(20).max(4096) })
+  const { credential, accessToken } = z
+    .object({
+      credential: z.string().trim().min(20).max(4096).optional(),
+      accessToken: z.string().trim().min(20).max(4096).optional(),
+    })
+    .refine((v) => Boolean(v.credential || v.accessToken), {
+      message: "Google sign-in token is required.",
+    })
     .parse(req.body ?? {});
 
-  const verifyUrl = `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`;
-  const verifyRes = await fetch(verifyUrl);
-  if (!verifyRes.ok) {
-    throw fail(401, "Google sign-in token is invalid or expired.");
-  }
+  let info;
+  if (credential) {
+    const verifyUrl = `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`;
+    const verifyRes = await fetch(verifyUrl);
+    if (!verifyRes.ok) {
+      throw fail(401, "Google sign-in token is invalid or expired.");
+    }
 
-  const info = await verifyRes.json();
-  const validIssuer =
-    info.iss === "accounts.google.com" ||
-    info.iss === "https://accounts.google.com";
-  const emailVerified =
-    info.email_verified === true || info.email_verified === "true";
+    info = await verifyRes.json();
+    const validIssuer =
+      info.iss === "accounts.google.com" ||
+      info.iss === "https://accounts.google.com";
+    const emailVerified =
+      info.email_verified === true || info.email_verified === "true";
 
-  if (!validIssuer || info.aud !== clientId || !emailVerified || !info.sub || !info.email) {
-    throw fail(401, "Google account verification failed.");
+    if (!validIssuer || info.aud !== clientId || !emailVerified || !info.sub || !info.email) {
+      throw fail(401, "Google account verification failed.");
+    }
+  } else {
+    const tokenInfoUrl = `https://oauth2.googleapis.com/tokeninfo?access_token=${encodeURIComponent(accessToken)}`;
+    const tokenRes = await fetch(tokenInfoUrl);
+    if (!tokenRes.ok) {
+      throw fail(401, "Google access token is invalid or expired.");
+    }
+    const tokenMeta = await tokenRes.json();
+    if (tokenMeta.aud !== clientId && tokenMeta.azp !== clientId) {
+      throw fail(401, "Google account verification failed.");
+    }
+
+    const userRes = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    });
+    if (!userRes.ok) {
+      throw fail(401, "Unable to fetch Google profile.");
+    }
+    info = await userRes.json();
+    const emailVerified =
+      info.email_verified === true || info.email_verified === "true";
+    if (!emailVerified || !info.sub || !info.email) {
+      throw fail(401, "Google account verification failed.");
+    }
   }
 
   const normalizedEmail = String(info.email).trim().toLowerCase();
