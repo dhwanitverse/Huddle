@@ -29,8 +29,10 @@ function LoginForm({ onSwitch }) {
     setLoading(true);
     try {
       const res = await api.post("/auth/login", { email: trimmed, password });
-      setUser(res.data.data);
-      notify(`Welcome back to ${BRAND.name}!`);
+      const signedIn = res.data.data;
+      setUser(signedIn);
+      const greetName = signedIn?.displayName?.trim() || `@${signedIn?.username}`;
+      notify(`Welcome back, ${greetName}!`);
       navigate("/feed", { replace: true });
     } catch (err) {
       setError(errorText(err));

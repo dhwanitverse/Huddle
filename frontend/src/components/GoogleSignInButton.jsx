@@ -87,9 +87,11 @@ export default function GoogleSignInButton({
               const res = await api.post("/auth/google", {
                 credential: response.credential,
               });
-              setUser(res.data.data);
-              notify("Signed in with Google.");
-              callbacksRef.current.onSuccess?.(res.data.data);
+              const signedIn = res.data.data;
+              setUser(signedIn);
+              const greetName = signedIn?.displayName?.trim() || `@${signedIn?.username}`;
+              notify(`Welcome, ${greetName}!`);
+              callbacksRef.current.onSuccess?.(signedIn);
             } catch (err) {
               callbacksRef.current.onError?.(errorText(err));
             } finally {
