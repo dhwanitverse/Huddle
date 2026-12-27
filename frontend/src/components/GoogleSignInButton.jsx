@@ -3,6 +3,8 @@ import { api, errorText } from "../services/api";
 import { useSession } from "../context/Session";
 
 const GOOGLE_SCRIPT_ID = "google-identity-services";
+let initializedClientId = null;
+let activeCallback = null;
 
 function loadGoogleScript() {
   return new Promise((resolve, reject) => {
@@ -75,30 +77,35 @@ export default function GoogleSignInButton({
       .then((google) => {
         if (cancelled || !google?.accounts?.id || !overlayRef.current) return;
 
-        google.accounts.id.initialize({
-          client_id: clientId,
-          callback: async (response) => {
-            if (!response?.credential) {
-              callbacksRef.current.onError?.("Google Sign-In did not return a credential.");
-              return;
-            }
-            setBusy(true);
-            try {
-              const res = await api.post("/auth/google", {
-                credential: response.credential,
-              });
-              const signedIn = res.data.data;
-              setUser(signedIn);
-              const greetName = signedIn?.displayName?.trim() || `@${signedIn?.username}`;
-              notify(`Welcome, ${greetName}!`);
-              callbacksRef.current.onSuccess?.(signedIn);
-            } catch (err) {
-              callbacksRef.current.onError?.(errorText(err));
-            } finally {
-              setBusy(false);
-            }
-          },
-        });
+        activeCallback = async (response) => {
+          if (!response?.credential) {
+            callbacksRef.current.onError?.("Google Sign-In did not return a credential.");
+            return;
+          }
+          setBusy(true);
+          try {
+            const res = await api.post("/auth/google", {
+              credential: response.credential,
+            });
+            const signedIn = res.data.data;
+            setUser(signedIn);
+            const greetName = signedIn?.displayName?.trim() || `@${signedIn?.username}`;
+            notify(`Welcome, ${greetName}!`);
+            callbacksRef.current.onSuccess?.(signedIn);
+          } catch (err) {
+            callbacksRef.current.onError?.(errorText(err));
+          } finally {
+            setBusy(false);
+          }
+        };
+
+        if (initializedClientId !== clientId) {
+          google.accounts.id.initialize({
+            client_id: clientId,
+            callback: (response) => activeCallback?.(response),
+          });
+          initializedClientId = clientId;
+        }
 
         overlayRef.current.innerHTML = "";
         const width = Math.min(400, Math.max(240, overlayRef.current.offsetWidth || 360));

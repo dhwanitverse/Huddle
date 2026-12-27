@@ -477,7 +477,7 @@ button {
 .auth-google-overlay {
   position: absolute;
   inset: 0;
-  opacity: 0.001;
+  opacity: 0.01;
   display: flex;
   align-items: center;
   justify-content: center;
