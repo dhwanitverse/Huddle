@@ -90,7 +90,7 @@ const INTEREST_ATLAS = [
     label: "Artificial Intelligence",
     q: "AI",
     desc: "Models, prompts and thoughtful debates on what comes next.",
-    img: "/hero-glass.jpg",
+    img: "/topic-ai.jpg",
     featured: true,
   },
   {
@@ -110,13 +110,13 @@ const INTEREST_ATLAS = [
     label: "Technology",
     q: "Technology",
     desc: "Tools, hardware and ideas shaping the modern web.",
-    img: "/auth-login.jpg",
+    img: "/topic-tech.jpg",
   },
   {
     label: "Web Development",
     q: "Web",
     desc: "React, Node, APIs and lessons from shipping real apps.",
-    img: "/auth-signup-people.jpg",
+    img: "/topic-webdev.jpg",
   },
   {
     label: "Lifestyle",
@@ -218,6 +218,29 @@ function extractMedia(post) {
   }
   if (post?.imageUrl) return imageSrc(post.imageUrl);
   return null;
+}
+
+function contentMatchedCover(post) {
+  const hay = `${post?.text || ""} ${post?.attachment?.name || ""}`.toLowerCase();
+  if (/(#webdev|#react|#frontend|#backend|#api|bundle|vite|javascript|typescript|css|html|code|node|performance|architecture)/.test(hay)) {
+    return "/topic-webdev.jpg";
+  }
+  if (/(#ai|#machinelearning|transformer|attention|llm|model|neural|inference|prompt)/.test(hay)) {
+    return "/topic-ai.jpg";
+  }
+  if (/(#design|typography|layout|interface|minimal|grid|brand|editorial)/.test(hay)) {
+    return "/hero-staircase.jpg";
+  }
+  if (/(photo|fog|forest|fern|lake|horizon|light|monochrome|portrait|camera)/.test(hay)) {
+    return "/hero-flower.jpg";
+  }
+  if (/(ceramic|sketch|craft|studio|art|drawing|creative)/.test(hay)) {
+    return "/hero-ceramics.jpg";
+  }
+  if (/(coffee|cafe|morning|routine|lifestyle|space)/.test(hay)) {
+    return "/hero-cafe.jpg";
+  }
+  return "/topic-tech.jpg";
 }
 
 function CountUp({ target }) {
@@ -764,13 +787,12 @@ export default function Landing() {
                       className="hc-lead"
                       onClick={() => navigate("/feed")}
                     >
-                      {leadMedia && (
-                        <img
-                          src={leadMedia}
-                          alt={`Post by @${leadPost.authorUsername}`}
-                          loading="lazy"
-                        />
-                      )}
+                      <img
+                        className="hc-lead-bg"
+                        src={leadMedia || contentMatchedCover(leadPost)}
+                        alt={`Post by @${leadPost.authorUsername}`}
+                        loading="lazy"
+                      />
                       <div className="hc-lead-scrim" aria-hidden="true" />
                       <div className="hc-lead-body">
                         <Link
