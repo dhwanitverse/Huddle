@@ -1,48 +1,101 @@
-# Huddle · Community Social Platform
+# Huddle. · Community Social Platform
 
-A full-stack social media application built with React, Material UI, Node.js, Express, and MongoDB.
+A full-stack community social media application built with **React, Material UI, Node.js, Express, and MongoDB** for the **3W Full Stack Developer Internship, Round 1**.
 
-Huddle is the final application name. Signing up opens the dedicated sign-in page. The demo button signs into the explicitly seeded local account in one step.
+Visitors can browse the public feed, explore topics, and inspect member profiles immediately. Signed-in members can publish text, photos, videos, and PDF/Office documents; like, repost, bookmark, and comment; chat directly with other members; customize their profile with a cropped 3:1 cover banner; and manage their account in a 14-category settings console.
+
+**Developer:** Dhwanit Prajapati · [Portfolio](https://dhwanit-dev.vercel.app) · [LinkedIn](https://www.linkedin.com/in/dhwanitprajapati)  
+**Repository:** [github.com/dhwanitverse/Huddle](https://github.com/dhwanitverse/Huddle)
+
+![Huddle demo community feed](docs/screenshots/demo-feed.png)
+
+## Key Features
+
+- **Public Feed & Draggable Topic Bar** — Three-column desktop layout with a sticky left sidebar (collapsible to an icon rail), a flat square-edged draggable 21-topic filter navbar (`+` jumps to Explore), and a sticky right sidebar with a pinned Search bar, sliding `What's happening`, `Who to follow` / `You might like`, and compact footer links.
+- **Rich Post Composer** — Post text, one attachment (photo, video, or document), or both with drag-and-drop upload, emoji picker, character counter, removable preview, and live upload progress.
+- **Interactive Post Cards** — Verified badges, clickable `#hashtags` and `@mentions`, inline edit/delete menu for authors, and a `Comment · Repost · Like · Bookmark · Share` action bar with optimistic updates and rollback on error.
+- **Smart Media Rendering** — Lightbox viewer for photos, native scroll-autoplay (at ≥60% visibility) for MP4/WebM videos, crisp YouTube thumbnail links, and a cross-device LinkedIn-style HTML slide carousel for PDFs (`/api/posts/:id/slides`) plus original-filename downloads for PDF, DOCX, and PPTX.
+- **Dedicated Pages** — Explore, Notifications (`All / Likes / Comments`), Bookmarks, My posts, public member profiles (`/u/:username`), and a wide two-pane Chat workspace that automatically collapses the left sidebar and hides the right rail for maximum focus.
+- **Twitter/X-Style Profiles** — Cover banner, overlapping avatar, bio/location/website, `Posts / Media / Documents` tabs, and an **Edit profile** modal with an interactive drag-to-pan and zoom 3:1 canvas banner cropper (`1200×400`).
+- **14-Category Settings Console** — Two-pane independently scrollable settings page with Day/Night theme toggle, language selector, real password rotation (`POST /api/auth/change-password`), account deletion (`DELETE /api/users/me`), and a **complete paginated JSON account archive export**.
+- **Responsive Across Devices** — Hamburger slide-in drawer and fixed bottom navigation on mobile, plus fluid breakpoints verified at `1440px`, `1024px`, `768px`, `390px`, and `360px` with no horizontal overflow.
+- **Dedicated Auth Pages** — Split-card `/login` and `/signup` views with password visibility toggle, validation, loading states, Day/Night toggle, and a one-click **Use Demo Account** button for the seeded local account.
+
+## Screenshots & Feature Showcase
+
+### Landing & Authentication
+
+| Landing (`/`) | Sign in (`/login`) | Sign up (`/signup`) |
+| :---: | :---: | :---: |
+| ![Landing page](docs/screenshots/landing-desktop.png) | ![Login page desktop](docs/screenshots/login-1440.png) | ![Signup page desktop](docs/screenshots/signup-1440.png) |
+
+| Login Mobile (`390px`) | Signup Mobile (`390px`) |
+| :---: | :---: |
+| ![Login page mobile](docs/screenshots/login-390.png) | ![Signup page mobile](docs/screenshots/signup-390.png) |
+
+### Feed, Composer, Explore & Notifications
+
+| Composer (`1440px`) | Explore (`/explore`) | Notifications (`/notifications`) |
+| :---: | :---: | :---: |
+| ![Post composer](docs/screenshots/composer-1440.png) | ![Explore page](docs/screenshots/demo-explore.png) | ![Notifications page](docs/screenshots/demo-notifications.png) |
+
+### Messaging, Bookmarks & Profiles
+
+| Direct Chat (`/chat`) | Bookmarks (`/saved`) | My Posts (`/my-posts`) |
+| :---: | :---: | :---: |
+| ![Chat workspace](docs/screenshots/demo-chat.png) | ![Saved bookmarks](docs/screenshots/demo-saved.png) | ![My posts](docs/screenshots/demo-my-posts.png) |
+
+| Profile (`/profile`) | Public Member (`/u/maya_lin`) | Settings (`/settings`) |
+| :---: | :---: | :---: |
+| ![User profile](docs/screenshots/demo-profile.png) | ![Public member profile](docs/screenshots/demo-u-maya_lin.png) | ![Settings console](docs/screenshots/demo-settings.png) |
+
+### Responsive Layouts
+
+| Mobile Feed (`390px`) | Small Mobile (`360px`) | Tablet (`768px`) | Laptop (`1024px`) |
+| :---: | :---: | :---: | :---: |
+| ![Demo mobile feed](docs/screenshots/demo-feed-mobile.png) | ![Feed at 360px](docs/screenshots/feed-360.png) | ![Feed at 768px](docs/screenshots/feed-768.png) | ![Feed at 1024px](docs/screenshots/feed-1024.png) |
 
 ## Routes
-- `/` — Landing page
-- `/login` — Dedicated sign-in page
-- `/signup` — Dedicated registration page
-- `/feed` — Three-column community feed
-- `/my-posts` — Authenticated user's own posts
-- `/profile` & `/u/:username` — User profile & activity
+
+| Route | Access | Description |
+| --- | --- | --- |
+| `/` | Public | Landing page introducing Huddle |
+| `/login` | Public | Dedicated sign-in page with demo account shortcut |
+| `/signup` | Public | Dedicated registration page |
+| `/feed` | Public (read) / Auth (write) | Three-column community feed with topic tabs and composer |
+| `/explore` | Public | Curated discovery, trends, and category browsing |
+| `/notifications` | Protected | Dedicated activity feed with `All / Likes / Comments` tabs |
+| `/chat` | Protected | Two-pane direct messaging workspace (auto-collapses sidebar) |
+| `/saved` | Protected | Paginated bookmarked posts |
+| `/my-posts` | Protected | Authenticated user's own authored posts |
+| `/profile` | Protected | Current user's profile with edit modal and 3:1 banner cropper |
+| `/u/:username` | Public | Any member's public profile and activity tabs |
+| `/settings` | Public / Auth actions | Wide two-pane 14-category settings console, theme toggle, password change, archive export, and account deletion |
 
 ## Demo Data & Seeding
-Seed realistic demo users, posts (text, image, video, document), likes, and comments:
-```bash
+
+Seed realistic fictional demo users, posts (text, image, video, document), likes, and comments:
+
+```powershell
 cd backend
 npm run seed
 ```
-Seeding is explicit, repeatable, and restricted to loopback MongoDB outside production. A fresh seed creates 18 fictional members and 45 posts (15 text, 20 images, five original silent motion studies, five PDFs). Likes and contextual comments are embedded in those posts. Media is bundled for offline use. Existing demo installations can run `npm run seed -- --refresh-demo` to update attachments and add the new discussion material in place.
+
+Seeding is explicit, idempotent (safe to re-run without creating duplicates), and restricted to loopback MongoDB outside production. A fresh seed creates **18 fictional members** and **45 posts** (15 text, 20 images, 5 original silent motion studies, and 5 PDFs) with embedded likes and contextual comments. Existing demo installations can run `npm run seed -- --refresh-demo` to update attachments and add new discussion material in place.
 
 Safely remove only demo data (`isDemo: true`):
-```bash
+
+```powershell
 cd backend
 npm run seed:clear
 ```
-Demo account: `demo@huddle.app` / `DemoPass123!`
 
----
-
-
-A public feed for text, photos, short videos and documents for the **3W Full Stack Developer Internship, Round 1**. Visitors can read immediately. Members publish, like and reply from the feed. The local preview includes a labeled demo dataset. Fresh installations start empty until the seed command runs.
-
-**Developer:** Dhwanit Prajapati · [Portfolio](https://dhwanit-dev.vercel.app) · [LinkedIn](https://www.linkedin.com/in/dhwanitprajapati)
-
-![Demo community feed](docs/screenshots/demo-feed.png)
-
-[Landing](docs/screenshots/landing-desktop.png) · [Login](docs/screenshots/login-1440.png) · [Registration](docs/screenshots/signup-390.png) · [Demo mobile feed](docs/screenshots/demo-feed-mobile.png)
-
-[Small mobile](docs/screenshots/feed-360.png) · [Mobile](docs/screenshots/feed-390.png) · [Tablet](docs/screenshots/feed-768.png) · [Laptop](docs/screenshots/feed-1024.png)
+**Local Demo Account:** `demo@huddle.app` / `DemoPass123!`  
+*(Development fixture only — never automatically seed or reset a production database.)*
 
 ## Run locally
 
-Use Node 22.15 or a newer supported Node 22/24 release and npm. Run each block from the project root in a separate PowerShell terminal. Use `npm.cmd` if Windows execution policy blocks `npm.ps1`.
+Use **Node 22.15** or a newer supported Node 22/24 release and npm. Run each block from the project root in a separate PowerShell terminal. Use `npm.cmd` if Windows execution policy blocks `npm.ps1`.
 
 **1. Install and start local MongoDB**
 
@@ -52,11 +105,11 @@ npm ci
 npm run local-db
 ```
 
-The helper downloads a real MongoDB server on its first run. It binds to loopback, uses port 27018 and persists data under `backend/.local-db`. Wait for the local MongoDB URL before starting the API. An existing local MongoDB server also works if you set its URI below.
+The helper downloads a real MongoDB server on its first run, binds to loopback on port `27018`, and persists data under `backend/.local-db`. Wait for the local MongoDB URL before starting the API. An existing local MongoDB server also works if you set its URI in `.env`.
 
 **2. Configure and start Express**
 
-The current workspace already has a local, ignored backend environment file. On a fresh checkout, initialize it once with the following two commands. They generate a private random signing secret on your machine.
+On a fresh checkout, copy `.env.example` to `.env` and generate a private random signing secret:
 
 ```powershell
 cd backend
@@ -64,7 +117,7 @@ Copy-Item .env.example .env
 node --input-type=module -e "import fs from 'node:fs';import crypto from 'node:crypto';fs.writeFileSync('.env',fs.readFileSync('.env','utf8').replace('JWT_SECRET=','JWT_SECRET='+crypto.randomBytes(48).toString('hex')))"
 ```
 
-From `backend`, run `npm start`. The readiness endpoint is [local API health](http://localhost:4000/api/health).
+From `backend`, run `npm start`. The readiness endpoint is `http://localhost:4000/api/health`.
 
 **3. Start the frontend**
 
@@ -74,153 +127,153 @@ npm ci
 npm run dev
 ```
 
-Open [Huddle locally](http://localhost:5173). Use this exact hostname for the default origin configuration. Vite proxies API calls and local photos to Express. Local development needs no Atlas account or Cloudinary credentials.
+Open `http://localhost:5173`. Use this exact hostname for the default origin configuration. Vite proxies API calls and local media to Express. Local development needs no Atlas account or Cloudinary credentials.
 
 ## Application structure
 
 | Path | Responsibility |
 | --- | --- |
-| frontend/src/pages | Public feed, member views, login and registration |
-| frontend/src/components | Identity, composer, post actions and expandable discussion |
-| frontend/src/context | Authentication bootstrap, expired-session handling and feedback |
-| frontend/src/services | Axios transport, relative timestamps and image URLs |
-| frontend/src/styles | Responsive custom CSS alongside Material UI |
-| backend/src/routes | Authentication, public reads, publishing and interaction handlers |
-| backend/src/models | Two explicit Mongoose collection mappings and indexes |
-| backend/src/middleware | JWT cookies, public user projection and protected routes |
-| backend/src/services | Decode, resize, WebP encode, storage and failure cleanup |
-| backend/tests and frontend/tests | Supertest API coverage and Playwright browser journey |
-
-React Router and Context manage views and identity. Axios sends credentialed requests to Express 5. Components apply interaction responses directly to local state. Likes update optimistically and roll back on failure. Comments appear on successful submission. Other open clients see changes on their next request.
+| `frontend/src/pages` | Landing, Login, Signup, Feed, Explore, Notifications, Chat, and Settings |
+| `frontend/src/components` | Identity/Brand, Composer, PostCard, Attachment (carousel/video/lightbox), RightSidebar, EditProfileModal |
+| `frontend/src/context` | Authentication bootstrap, dynamic light/dark MUI theme, expired-session handling, and feedback |
+| `frontend/src/services` | Axios transport, relative timestamps, and media URLs |
+| `frontend/src/styles` | Responsive custom CSS alongside Material UI (**zero Tailwind CSS**) |
+| `backend/src/routes` | Authentication, public reads, publishing, interactions, chat, notifications, and media streaming |
+| `backend/src/models` | Two explicit Mongoose collection mappings (`users`, `posts`) and indexes |
+| `backend/src/middleware` | JWT cookies, public user projection, CSRF header checks, and protected routes |
+| `backend/src/services` | Decode, resize, WebP encode, PDF/Office checks, storage, and failure cleanup |
+| `backend/tests` and `frontend/tests` | Supertest API suite and Playwright end-to-end browser tests |
 
 ## Database
 
-**users** stores the normalized lowercase username and email, bcrypt password hash and timestamps. Separate unique indexes enforce both uniqueness rules under concurrency. Public profiles expose username, ID, join date and aggregate activity counts.
+Exactly **two MongoDB collections** are used:
 
-**posts** stores authorId, authorUsername, text, optional legacy imageUrl/imagePublicId fields, an embedded attachment (kind, original name, MIME type, byte size, storage URL and public ID), timestamps, likes and comments. Each like stores userId, username and createdAt. Each comment also stores an ID and text. Conditional atomic pushes prevent duplicate likes. Unlikes use a pull, and comments use a single push. Interactions live inside the post, so updating one post does not require a transaction across collections. Authentication uses signed cookies without a session collection.
+- **`users`** — Normalized lowercase username and email, bcrypt password hash, session version, avatar/banner URLs, bio/location/website, saved post IDs, and timestamps. Separate unique indexes enforce username and email uniqueness under concurrency.
+- **`posts`** — `authorId`, `authorUsername`, `text`, optional legacy `imageUrl`/`imagePublicId`, embedded `attachment` (kind, original name, MIME type, byte size, storage URL, public ID), `likes`, `reposts`, `comments`, and timestamps. Conditional atomic pushes prevent duplicate likes and reposts; unlikes/unreposts use `$pull`. Because interactions live inside the post document, updates do not require cross-collection transactions. Authentication uses signed HttpOnly JWT cookies without a session collection.
 
-Feed pages use the indexed descending publication time with an ObjectId tiebreaker and fetch at most 11 documents to return 10 plus a continuation cursor. Author feeds use a compound authorId / createdAt / _id index. Aggregation returns counts and viewer-specific like state without sending entire interaction arrays. The comment endpoint reads one post's complete discussion on demand.
+Feed pages use an indexed descending `createdAt` + `_id` tiebreaker and fetch at most 11 documents to return 10 plus a continuation cursor. Author feeds use a compound `authorId / createdAt / _id` index. Aggregation returns counts and viewer-specific states without transferring entire interaction arrays.
 
 ## HTTP API
 
-Successful responses wrap values in `data`. Feed responses include `nextCursor`. Errors use `{"error":"message"}`. All writes require the `X-Huddle-Request: 1` header. Browser clients include cookies. Registration and login accept JSON. Publishing accepts multipart form data with optional `text` and one `attachment`. Existing image clients can still send the `image` field.
+Successful responses wrap values in `data`. Feed responses include `nextCursor`. Errors use `{"error":"message"}`. All mutations require the `X-Huddle-Request: 1` header. Browser clients include credentialed cookies. Publishing accepts `multipart/form-data` with optional `text` and one `attachment` (legacy `image` field still accepted).
 
-| Method and route | Result |
-| --- | --- |
-| POST /api/auth/register | Validate username, email and password, create account, return 201 |
-| POST /api/auth/login | Verify credentials and issue seven-day HttpOnly JWT cookie |
-| POST /api/auth/logout | Clear cookie |
-| GET /api/auth/me | Current identity, or 401 |
-| GET /api/posts?cursor=… | Public feed, newest submissions first |
-| GET /api/posts/:id | Single post summary |
-| POST /api/posts | Publish text, one supported attachment, or both, return 201 |
-| GET /api/posts/:id/download | Download a document with its original filename |
-| PUT or DELETE /api/posts/:id/like | Set or clear current user's like |
-| GET /api/posts/:id/comments | Public discussion with authors and timestamps |
-| POST /api/posts/:id/comments | Append a nonempty comment up to 500 characters |
-| GET /api/users/:username | Profile with real post and received-like counts |
-| GET /api/users/:username/posts?cursor=… | Author's paginated posts |
-| GET /api/health | Database readiness, 200 or 503 |
-
-Publishing, likes and comment writes require authentication. The API validates types, identifier syntax, lengths and image content. Post text is limited to 2,000 characters. Photos have a 5 MiB and 32-megapixel limit. Sharp decodes JPEG, PNG or WebP before re-encoding the image at up to 1,600 pixels per side. The database is written only after storage succeeds. A failed database insert triggers attachment cleanup.
+| Method and route | Auth | Result |
+| --- | --- | --- |
+| `POST /api/auth/register` | Public | Validate username, email, and password; create account; return `201` |
+| `POST /api/auth/login` | Public | Verify credentials and issue 7-day HttpOnly JWT cookie |
+| `POST /api/auth/logout` | Public | Clear session cookie |
+| `GET /api/auth/me` | Required | Current user identity, or `401` |
+| `POST /api/auth/change-password` | Required | Verify current password, rotate session version, and renew cookie |
+| `GET /api/posts?cursor=…` | Public | Paginated public feed, newest first |
+| `GET /api/posts/saved` | Required | Paginated bookmarks for the signed-in user |
+| `GET /api/posts/:id` | Public | Single post summary |
+| `POST /api/posts` | Required | Publish text, one supported attachment, or both; return `201` |
+| `PATCH /api/posts/:id` | Required | Edit authored post text |
+| `DELETE /api/posts/:id` | Required | Delete authored post and clean up stored attachment |
+| `PUT` / `DELETE /api/posts/:id/like` | Required | Set or clear current user's like |
+| `PUT` / `DELETE /api/posts/:id/repost` | Required | Set or clear current user's repost |
+| `PUT` / `DELETE /api/posts/:id/save` | Required | Add or remove a bookmark |
+| `GET /api/posts/:id/comments` | Public | Post discussion with authors and timestamps |
+| `POST /api/posts/:id/comments` | Required | Append a nonempty comment up to 500 characters |
+| `GET /api/posts/:id/slides` | Public | Extract text slides from PDF attachments for the HTML slide carousel |
+| `GET /api/posts/:id/preview` | Public | Inline attachment preview stream |
+| `GET /api/posts/:id/download` | Public | Download a document with its original filename |
+| `GET /api/users/:username` | Public | Profile with real post and received-like counts |
+| `GET /api/users/:username/posts?cursor=…` | Public | Author's paginated posts |
+| `PATCH` / `DELETE /api/users/me` | Required | Edit public profile fields or delete the signed-in account |
+| `POST` / `DELETE /api/users/me/avatar` | Required | Upload or remove profile avatar |
+| `POST` / `DELETE /api/users/me/banner` | Required | Upload or remove 3:1 cropped profile banner |
+| `GET /api/chat/users` | Required | List conversation partners and suggested members |
+| `GET` / `POST /api/chat/:username` | Required | Read or send messages within the caller's conversation |
+| `GET /api/notifications` | Required | List recent likes and comments on the caller's posts |
+| `GET /api/community/stats` | Public | Live community statistics and topic/trend counts |
+| `GET /api/health` | Public | Database readiness (`200` or `503`) |
 
 ### Media support
 
-Each post accepts one file, optionally accompanied by text. Photo, Video and Document controls open separate pickers. The draft shows a removable preview and upload progress. After transfer reaches 100%, the composer waits for server validation and storage before inserting the post into the feed.
+Each post accepts one file, optionally accompanied by text. Photo, Video, and Document controls open separate pickers. The draft shows a removable preview and upload progress. After transfer reaches 100%, the composer waits for server validation and storage before inserting the post into the feed.
 
 | Category | Accepted formats | Maximum | Storage and presentation |
 | --- | --- | --- | --- |
-| Photo | JPG, JPEG, PNG, WebP | 5 MiB | Decoded, resized and encoded as WebP. Compact draft thumbnail and lazy-loaded feed photo. |
-| Video | MP4, WebM | 25 MiB | Container and video track inspected with MediaInfo. AVC, VP8, VP9 and AV1 accepted. Original bytes stored. Feed videos start muted when at least 60% of the player is visible and pause below that threshold or when the tab is hidden. Native playback and volume controls remain available. Draft previews play on request. Codec availability depends on the browser. |
-| Document | PDF, DOCX, PPTX | 10 MiB | Download card includes the original filename, format and size. HTTP attachment disposition preserves the filename. |
+| Photo | JPG, JPEG, PNG, WebP | 5 MiB | Decoded, resized (up to 1,600 px), and encoded as WebP via Sharp. Lazy-loaded with lightbox. |
+| Video | MP4, WebM | 25 MiB | Container and track inspected with MediaInfo (AVC, VP8, VP9, AV1). Scroll-autoplay muted when ≥60% visible; pauses below threshold or when hidden. |
+| Document | PDF, DOCX, PPTX | 10 MiB | PDFs render as an HTML slide carousel; all documents support original-filename downloads via HTTP attachment disposition. |
 
-Cloudinary uses image, video and raw resource types respectively. Local storage supports HTTP range requests for video. Existing image-only documents render through their original image URL. Files remain outside MongoDB. Document checks parse PDF objects and Office package structure, restrict active features and embedded files, and bound Office archive expansion. Some complex, encrypted or embedded-content documents are intentionally unsupported. These checks do not provide antivirus scanning.
+Cloudinary uses `image`, `video`, and `raw` resource types respectively. Local storage supports HTTP range requests for video. Document checks parse PDF objects and Office package structure, restrict active features and embedded files, and bound Office archive expansion.
 
 ## Configuration
 
 | Variable | Where | Value or purpose |
 | --- | --- | --- |
-| PORT | Backend | Local default 4000, hosting platform's assigned port in production |
-| NODE_ENV | Backend | development or production |
-| MONGODB_URI | Backend | Local connection string or Atlas URI with explicit Huddle database name |
-| JWT_SECRET | Backend | High-entropy secret, minimum 32 characters |
-| CLIENT_URL | Backend | Exact frontend origin, including scheme, without a trailing slash |
-| COOKIE_SAME_SITE | Backend | lax for same-site, none for cross-site HTTPS |
-| TRUST_PROXY | Backend | 1 behind a trusted single proxy, 0 locally |
-| CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET | Backend | All three required in production |
-| CLOUDINARY_MEDIA_FOLDER | Backend | Cloudinary folder for new assets, default huddle |
-| UPLOAD_DIR | Backend | Optional local development media directory |
-| VITE_API_URL | Frontend build | /api locally, absolute HTTPS backend URL ending in /api for split deployment |
+| `PORT` | Backend | Local default `4000`, hosting platform's assigned port in production |
+| `NODE_ENV` | Backend | `development` or `production` |
+| `MONGODB_URI` | Backend | Local connection string or Atlas URI with explicit Huddle database name |
+| `JWT_SECRET` | Backend | High-entropy secret, minimum 32 characters |
+| `CLIENT_URL` | Backend | Exact frontend origin, including scheme, without a trailing slash |
+| `COOKIE_SAME_SITE` | Backend | `lax` for same-site, `none` for cross-site HTTPS |
+| `TRUST_PROXY` | Backend | `1` behind a trusted single proxy, `0` locally |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Backend | All three required in production |
+| `CLOUDINARY_MEDIA_FOLDER` | Backend | Cloudinary folder for new assets, default `huddle` |
+| `UPLOAD_DIR` | Backend | Optional local development media directory |
+| `VITE_API_URL` | Frontend build | `/api` locally, absolute HTTPS backend URL ending in `/api` for split deployment |
 
-React renders user strings as text. Express uses Helmet, a fixed credentialed CORS origin, custom-header and Origin checks, request size limits and authentication rate limiting. Password hashes are excluded by default and API responses explicitly select public identity fields. Cookies use Secure in production. Keep real credentials in ignored environment files or provider secret stores.
+## Security
+
+- React renders user strings as text to prevent XSS.
+- Express uses Helmet, a fixed credentialed CORS origin, `X-Huddle-Request: 1` and `Origin` checks, request size limits, and authentication rate limiting.
+- Password hashes are excluded by default; API responses explicitly select public identity fields.
+- Cookies are `HttpOnly`, `SameSite`-configured, and `Secure` in production. Changing a password rotates the session version to invalidate prior tokens.
+- Keep real credentials strictly in ignored `.env` files or provider secret stores.
 
 ## Testing
 
-Install both dependency trees before running browser tests. From `backend`, run `npm test`. From `frontend`, run `npm test` and `npm run build`. Playwright defaults to an installed Chrome browser. Set `PLAYWRIGHT_CHANNEL=msedge` to use Edge. The test runner starts its own API on 4001 and Vite on 5174. Both suites create a new loopback MongoDB instance with disposable data and temporary uploads, independent of the development database and cloud credentials. First use needs network access to download MongoDB. If the binary is preinstalled, set `MONGOMS_SYSTEM_BINARY` to its executable path.
+Both suites spin up an isolated loopback MongoDB instance with disposable data and temporary uploads, independent of the development database and cloud credentials.
 
-The API suite checks registration, duplicates, invalid inputs, hashes, cookie login/logout, guest restrictions, post types, file decoding, embedded identities, concurrent like requests, unlike, comment counts, profile totals, pagination and actual collection names. The browser suite exercises forms, uploads, previews, inline interactions, persistence, failure rollback, retry, keyboard focus and five viewport widths.
+```powershell
+# Backend API & security suite (Supertest)
+cd backend
+npm test
+
+# Frontend E2E browser suite (Playwright — Chrome by default; set PLAYWRIGHT_CHANNEL=msedge for Edge)
+$env:NO_PROXY="127.0.0.1,localhost"
+cd frontend
+npm test
+
+# Production build
+npm run build
+```
+
+Verified local results:
+- **Backend API tests:** `8 / 8` passed (`0` failed) — registration, duplicates, invalid inputs, password hashing, cookie login/logout, guest restrictions, post types, file decoding, embedded identities, concurrent likes, unlike, comment counts, profile totals, pagination, and verifying exactly two collections (`users`, `posts`).
+- **Playwright E2E tests:** `8 / 8` passed (`2.5m`) — forms, uploads, previews, inline interactions, persistence, failure rollback, retry, keyboard focus, navigation routes, and five viewport widths (`1440`, `1024`, `768`, `390`, `360`), refreshing all screenshots in `docs/screenshots/`.
+- **Production build:** `vite build` succeeded cleanly.
 
 ## Deployment handoff
 
-1. **Atlas.** Choose your cluster, create an application database user scoped to the Huddle database, allow the backend's outbound network addresses and place the connection URI (including database name) in Render's secret store. The app initializes its two collections and indexes on startup.
-2. **Cloudinary.** Supply your cloud name and server-side API credentials. Production startup requires these values. Verify image, video and raw-document delivery after you configure the account. The account must permit PDF delivery. Point the browser directly at the backend API, and configure the host request-size limit above 25 MiB plus multipart overhead.
-3. **Render.** Use the root [blueprint](render.yaml) or select `backend` as the service root. Build with `npm ci --omit=dev`, start with `npm start`, set Node 22.15+ and configure the table above. The health path is `/api/health`. Set `CLIENT_URL` to the final frontend origin. [Render Blueprint reference](https://render.com/docs/blueprint-spec)
-4. **Vercel.** Select `frontend` as root and Vite as framework, install with `npm ci`, build with `npm run build`, and publish `dist`. Set `VITE_API_URL` before building. The provided vercel.json handles SPA refreshes. [Vite on Vercel](https://vercel.com/docs/frameworks/frontend/vite)
-5. **Authentication.** Prefer same-site HTTPS custom domains such as app and api subdomains of your own domain with SameSite=lax. Separate provider domains require SameSite=none and browsers can block third-party cookies. Verify login, refresh, logout and a credentialed mutation in the target browser after configuring domains.
-
-## GitHub handoff
-
-Create your own empty repository when ready. From the workspace root, initialize Git if needed, review the staged file list, then substitute your repository URL in the final commands.
-
-```sh
-git init -b main
-git add .
-git diff --cached --stat
-git status --short
-git commit -m "Build Huddle mini social application"
-git remote add origin YOUR_REPOSITORY_URL
-git push -u origin main
-```
-
-The ignore file excludes secrets, uploads, local databases, build output, dependencies and temporary test output. Screenshots and lockfiles belong in the submission.
+1. **MongoDB Atlas** — Create a cluster and an application database user scoped to the Huddle database, allow outbound network access from the backend host, and place the connection URI (including database name) in Render's secret store. The app initializes its two collections and indexes on startup.
+2. **Cloudinary** — Supply `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET`. Production startup requires these values. Enable PDF delivery in your Cloudinary account settings and verify image, video, and raw-document delivery.
+3. **Render (Backend)** — Use the root [blueprint](render.yaml) or select `backend` as the service root. Build with `npm ci --omit=dev`, start with `npm start`, set Node 22.15+, and configure the environment table above. Health path: `/api/health`. Set `CLIENT_URL` to the exact frontend origin.
+4. **Vercel (Frontend)** — Select `frontend` as root and Vite as framework, install with `npm ci`, build with `npm run build`, and publish `dist`. Set `VITE_API_URL` before building. The included `vercel.json` handles SPA refreshes.
+5. **Authentication Domains** — Prefer same-site HTTPS custom domains (e.g., `app.` and `api.` subdomains) with `COOKIE_SAME_SITE=lax`. Separate provider domains require `COOKIE_SAME_SITE=none`. Verify login, refresh, logout, and credentialed mutations in your target browser after deployment.
 
 ## Assignment checklist
 
 - [x] Separate React/Vite frontend and Node/Express backend.
-- [x] Material UI and custom CSS, with an attributed CSS-only Uiverse component.
-- [x] Both package lockfiles checked for Tailwind CSS. Neither contains it.
-- [x] Signup, normalized unique identities, hashed passwords, login, logout and private actions.
-- [x] Text-only, image-only and combined publishing with server-side validation.
-- [x] Public feed, pagination, empty/loading/error states and retry.
-- [x] Atomic likes and unlikes, optimistic UI with rollback, comment threads and totals.
+- [x] Material UI and custom CSS — **strictly no Tailwind CSS** (verified in both package trees).
+- [x] Signup, normalized unique identities, hashed passwords, login, logout, and protected actions.
+- [x] Text-only, image-only, video, document, and combined publishing with server-side validation.
+- [x] Public feed, pagination, empty/loading/error states, and retry.
+- [x] Atomic likes, reposts, and unlikes; optimistic UI with rollback; comment threads and totals.
 - [x] User IDs and usernames stored in embedded likes and comments.
-- [x] Exactly two application collections, users and posts.
-- [x] Public profiles, real statistics, desktop navigation and mobile navigation.
-- [x] Frontend build, local API, deployment settings and environment examples.
-- [x] Automated tests using real isolated MongoDB and a browser.
-- [ ] Owner verification against live Atlas, Cloudinary and production domains following deployment.
+- [x] Exactly two application collections: `users` and `posts`.
+- [x] Public profiles, real statistics, editable profile with 3:1 banner cropper, desktop and mobile navigation.
+- [x] Chat, Notifications, Bookmarks, Explore, and 14-category Settings console with full paginated archive export.
+- [x] Frontend production build, local API, deployment configs, and environment examples.
+- [x] Automated backend and Playwright browser tests passing on isolated MongoDB.
+- [ ] Owner verification against live Atlas, Cloudinary, and production domains after deployment.
 
 ## Limits and credits
 
-Embedded discussions grow toward MongoDB's 16 MiB per-document limit. Large threads would need a bounded interaction model or a revised collection requirement. Login throttling uses process memory and targets single-instance operation. Logout clears the browser cookie. A previously copied token remains valid until expiration, a password change, account deletion or secret rotation. The application does not implement account recovery, moderation or push updates between clients.
+Embedded discussions grow toward MongoDB's 16 MiB per-document limit. Login throttling uses process memory and targets single-instance operation. Logout clears the browser cookie; a previously copied token remains valid until expiration, password change, account deletion, or secret rotation. The Settings export includes the public profile and every page of authored posts (private messages are excluded). The application does not implement email-based password recovery, moderation, or real-time WebSocket push updates.
 
-The TaskPlanet listing informed the social-page scope. Huddle uses an original layout, brand and test illustration. See [third-party notices](THIRD_PARTY_NOTICES.md) for the Uiverse component and library credits.
-
-
-
-## Account and community API
-
-All mutations require the `X-Huddle-Request: 1` header. Private routes also require the Huddle session cookie.
-
-| Route under /api | Purpose |
-| --- | --- |
-| POST /auth/change-password | Verify the current password, rotate the session version and renew the caller's cookie |
-| PATCH or DELETE /users/me | Edit public profile fields or delete the signed-in account |
-| POST or DELETE /users/me/avatar and /users/me/banner | Upload or remove profile imagery |
-| GET /chat/users | List conversation partners and suggested members |
-| GET or POST /chat/:username | Read or send messages within the caller's conversation |
-| PUT or DELETE /posts/:id/save | Add or remove a bookmark |
-| GET /posts/saved | Page through the caller's bookmarks |
-| GET /notifications | List recent engagement with the caller's posts |
-
-Settings exports a JSON file containing the public profile and every page of authored posts. Embedded private messages are outside the scope of this profile-and-post export. Demo avatars are original monograms. Demo login details are public development fixtures. Keep production data and credentials separate from the local demo.
+The TaskPlanet listing informed the initial social-page scope. Huddle uses an original layout, brand, and demo avatars. See [third-party notices](THIRD_PARTY_NOTICES.md) for component and library credits.
