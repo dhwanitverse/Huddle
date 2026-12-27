@@ -36,7 +36,7 @@ export default function GoogleSignInButton({
   disabled = false,
 }) {
   const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID?.trim();
-  const { setUser, notify, theme } = useSession();
+  const { setUser, notify } = useSession();
   const btnRef = useRef(null);
   const [busy, setBusy] = useState(false);
   const callbacksRef = useRef({ onSuccess, onError });
@@ -82,14 +82,14 @@ export default function GoogleSignInButton({
 
         btnRef.current.innerHTML = "";
         const rawWidth = Math.floor(btnRef.current.getBoundingClientRect().width);
-        const width = Math.min(360, Math.max(220, rawWidth || 320));
+        const width = Math.min(380, Math.max(240, rawWidth || 340));
         google.accounts.id.renderButton(btnRef.current, {
           type: "standard",
-          theme: theme === "dark" ? "filled_black" : "outline",
+          theme: "outline",
           size: "large",
           text,
           shape: "pill",
-          logo_alignment: "left",
+          logo_alignment: "center",
           width,
         });
       })
@@ -102,7 +102,7 @@ export default function GoogleSignInButton({
     return () => {
       cancelled = true;
     };
-  }, [clientId, text, theme, setUser, notify]);
+  }, [clientId, text, setUser, notify]);
 
   if (!clientId) return null;
 
