@@ -1,9 +1,16 @@
+import { buildWelcomeEmail } from "./templates/welcomeEmail.js";
+
 /**
  * Transactional email delivery for Huddle using the Brevo HTTP API.
  * Requires BREVO_API_KEY and BREVO_SENDER_EMAIL (or EMAIL_FROM) in env.
  * Uses built-in fetch (Node 22+) with zero extra dependencies and works
  * on hosts where outbound SMTP ports are restricted (e.g. Render free tier).
  */
+const sentWelcomeRecipients = new Set();
+
+export function resetWelcomeEmailCache() {
+  sentWelcomeRecipients.clear();
+}
 function parseSender() {
   const explicitEmail = process.env.BREVO_SENDER_EMAIL?.trim();
   const explicitName = process.env.BREVO_SENDER_NAME?.trim();
@@ -170,65 +177,36 @@ export async function sendPasswordResetEmail({ to, username, resetUrl }) {
   return sendBrevoEmail({ to, name: username, subject, textContent, htmlContent });
 }
 
-export async function sendWelcomeEmail({ to, username, displayName }) {
-  const clientUrl = (process.env.CLIENT_URL || "http://localhost:5173").replace(
-    /\/$/,
-    "",
-  );
-  const feedUrl = `${clientUrl}/feed`;
-  const profileUrl = `${clientUrl}/profile`;
-  const greetingName = displayName?.trim() || `@${username}`;
+export async function sendWelcomeEmail({ to, username, displayName, skipDedup = false }) {
+  const normalizedTo = String(to || "").trim().toLowerCase();
+  if (!normalizedTo) {
+    throw Object.assign(new Error("Recipient email is required."), { status: 400 });
+  }
+  if (!skipDedup && sentWelcomeRecipients.has(normalizedTo)) {
+    return { delivered: false, skipped: "duplicate" };
+  }
 
-  const subject = "Welcome to Huddle";
-  const textContent = [
-    `Welcome to Huddle, ${greetingName}!`,
-    "",
-    `Your account (@${username}) is ready. We're glad you're here.`,
-    "",
-    "Open your feed: " + feedUrl,
-    "Customize your profile: " + profileUrl,
-    "",
-    "— The Huddle Team",
-  ].join("\n");
-
-  const safeGreeting = escapeHtml(greetingName);
-  const safeUsername = escapeHtml(username);
-  const safeFeedUrl = escapeHtml(feedUrl);
-  const safeProfileUrl = escapeHtml(profileUrl);
-
-  const htmlContent = emailShell({
-    preheader: `Welcome to Huddle, ${greetingName}. Your space @${username} is ready.`,
-    title: "Welcome to Huddle",
-    bodyHtml: `
-      <h1 style="margin:0 0 10px;font-size:26px;font-weight:750;line-height:1.18;letter-spacing:-0.035em;color:#0A0C10;">
-        Hey ${safeGreeting},<br />welcome in.
-      </h1>
-      <p style="margin:0 0 28px;font-size:14.5px;line-height:1.65;color:#52525B;">
-        Your Huddle account <strong style="color:#0A0C10;">@${safeUsername}</strong> is live. Share what you're building, photographing, or thinking about — without the noise.
-      </p>
-      <table role="presentation" align="center" cellspacing="0" cellpadding="0" border="0" style="margin:0 auto 14px;">
-        <tr>
-          <td style="border-radius:999px;background:#0A0C10;">
-            <a href="${safeFeedUrl}" style="display:inline-block;padding:13px 32px;font-size:14.5px;font-weight:600;color:#FFFFFF;text-decoration:none;border-radius:999px;">
-              Open your feed
-            </a>
-          </td>
-        </tr>
-      </table>
-      <p style="margin:0;font-size:13px;">
-        <a href="${safeProfileUrl}" style="color:#3454F5;text-decoration:none;font-weight:600;">Customize your profile &rarr;</a>
-      </p>
-    `,
-    footerNote: `You received this email for your Huddle account (@${safeUsername}).`,
+  const { subject, textContent, htmlContent } = buildWelcomeEmail({
+    username,
+    displayName,
+    clientUrl: process.env.CLIENT_URL || "http://localhost:5173",
   });
 
-  return sendBrevoEmail({
-    to,
-    name: displayName || username,
-    subject,
-    textContent,
-    htmlContent,
-  });
+  if (!skipDedup) {
+    sentWelcomeRecipients.add(normalizedTo);
+  }
+  try {
+    return await sendBrevoEmail({
+      to: normalizedTo,
+      name: displayName || username,
+      subject,
+      textContent,
+      htmlContent,
+    });
+  } catch (err) {
+    if (!skipDedup) sentWelcomeRecipients.delete(normalizedTo);
+    throw err;
+  }
 }
 
 function escapeHtml(value) {

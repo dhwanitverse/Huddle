@@ -622,7 +622,7 @@ test("welcome email dispatches on register and first google sign-in", async () =
     assert.match(sentEmails[0].subject, /Welcome to Huddle/i);
     assert.match(sentEmails[0].htmlContent, /@welcomemember/);
     assert.equal(sentEmails[1].to[0].email, "welcomegoogle@example.test");
-    assert.match(sentEmails[1].htmlContent, /Welcome User/);
+    assert.match(sentEmails[1].htmlContent, /Welcome to Huddle, Welcome/);
   } finally {
     globalThis.fetch = originalFetch;
     if (prevKey === undefined) delete process.env.BREVO_API_KEY;
