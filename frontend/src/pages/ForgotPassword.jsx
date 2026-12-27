@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { Alert, CircularProgress } from "@mui/material";
-import { Sun, Moon, ArrowLeft, MailCheck, ExternalLink } from "lucide-react";
+import { Sun, Moon, ArrowLeft, MailCheck } from "lucide-react";
 import { Brand } from "../components/Identity";
 import { BRAND } from "../config/brand";
 import { api, errorText } from "../services/api";
@@ -15,7 +15,6 @@ export default function ForgotPassword() {
   const [error, setError] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [message, setMessage] = useState("");
-  const [debugResetUrl, setDebugResetUrl] = useState("");
 
   if (ready && user) {
     return <Navigate to="/feed" replace />;
@@ -37,7 +36,6 @@ export default function ForgotPassword() {
         res.data?.data?.message ||
           "If an account with that email exists, we've sent a password reset link.",
       );
-      setDebugResetUrl(res.data?.data?.debugResetUrl || "");
     } catch (err) {
       setError(errorText(err));
     } finally {
@@ -85,30 +83,16 @@ export default function ForgotPassword() {
               <div className="auth-success-stack">
                 <div className="auth-success-banner">
                   <MailCheck size={20} />
-                  <span>The link expires in 30 minutes and can only be used once.</span>
+                  <span>
+                    The link expires in 15 minutes and can only be used once. Check your spam folder if you don&apos;t see it right away.
+                  </span>
                 </div>
-
-                {debugResetUrl && (
-                  <div className="auth-dev-preview">
-                    <strong>Local dev preview</strong>
-                    <p>Email sending is not configured locally. Open the generated reset link directly:</p>
-                    <a
-                      href={debugResetUrl}
-                      className="auth-outline-cta"
-                      style={{ textDecoration: "none" }}
-                    >
-                      <ExternalLink size={16} />
-                      <span>Open reset link</span>
-                    </a>
-                  </div>
-                )}
 
                 <button
                   type="button"
                   className="auth-primary-cta"
                   onClick={() => {
                     setSubmitted(false);
-                    setDebugResetUrl("");
                     setError("");
                   }}
                 >
@@ -124,7 +108,7 @@ export default function ForgotPassword() {
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="Enter your email"
+                    placeholder="Enter your registered email"
                     autoComplete="email"
                     required
                   />

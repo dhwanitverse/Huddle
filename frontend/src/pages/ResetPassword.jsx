@@ -1,10 +1,38 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { Link, useSearchParams, useNavigate } from "react-router-dom";
 import { Alert, CircularProgress } from "@mui/material";
-import { Eye, EyeOff, Sun, Moon, ArrowLeft, CheckCircle2 } from "lucide-react";
+import {
+  Eye,
+  EyeOff,
+  Sun,
+  Moon,
+  ArrowLeft,
+  CheckCircle2,
+  Check,
+  Circle,
+} from "lucide-react";
 import { Brand } from "../components/Identity";
 import { api, errorText } from "../services/api";
 import { useSession } from "../context/Session";
+
+const PASSWORD_RULES = [
+  { key: "length", label: "At least 8 characters", test: (v) => v.length >= 8 },
+  { key: "lower", label: "One lowercase letter", test: (v) => /[a-z]/.test(v) },
+  { key: "upper", label: "One uppercase letter", test: (v) => /[A-Z]/.test(v) },
+  { key: "number", label: "One number", test: (v) => /\d/.test(v) },
+  {
+    key: "special",
+    label: "One special character",
+    test: (v) => /[^A-Za-z0-9]/.test(v),
+  },
+];
+
+function strengthMeta(score) {
+  if (score <= 1) return { label: "Weak", level: "weak" };
+  if (score <= 3) return { label: "Fair", level: "fair" };
+  if (score === 4) return { label: "Good", level: "good" };
+  return { label: "Strong", level: "strong" };
+}
 
 export default function ResetPassword() {
   const { setUser, notify, theme, toggleTheme } = useSession();
@@ -16,9 +44,18 @@ export default function ResetPassword() {
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
+
+  const checks = useMemo(
+    () => PASSWORD_RULES.map((rule) => ({ ...rule, passed: rule.test(newPassword) })),
+    [newPassword],
+  );
+  const score = checks.filter((c) => c.passed).length;
+  const strength = strengthMeta(score);
+  const isStrong = score === PASSWORD_RULES.length;
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -28,8 +65,8 @@ export default function ResetPassword() {
       setError("Reset token is missing. Please request a new password reset link.");
       return;
     }
-    if (newPassword.length < 8) {
-      setError("Password must be at least 8 characters.");
+    if (!isStrong) {
+      setError("Please satisfy all password strength requirements.");
       return;
     }
     if (newPassword !== confirmPassword) {
@@ -76,7 +113,7 @@ export default function ResetPassword() {
               <p>
                 {done
                   ? "Your password has been changed and previous sessions were signed out."
-                  : "Choose a strong password with at least 8 characters."}
+                  : "Choose a strong password to protect your Huddle account."}
               </p>
             </div>
 
@@ -123,9 +160,8 @@ export default function ResetPassword() {
                       type={showPassword ? "text" : "password"}
                       value={newPassword}
                       onChange={(e) => setNewPassword(e.target.value)}
-                      placeholder="At least 8 characters"
+                      placeholder="Create a strong password"
                       autoComplete="new-password"
-                      minLength={8}
                       required
                     />
                     <button
@@ -137,20 +173,59 @@ export default function ResetPassword() {
                       {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
                     </button>
                   </div>
+
+                  {newPassword.length > 0 && (
+                    <div className="auth-strength-box" aria-live="polite">
+                      <div className="auth-strength-header">
+                        <span>Password strength</span>
+                        <strong className={`auth-strength-text ${strength.level}`}>
+                          {strength.label}
+                        </strong>
+                      </div>
+                      <div className="auth-strength-bar">
+                        <div
+                          className={`auth-strength-fill ${strength.level}`}
+                          style={{ width: `${(score / PASSWORD_RULES.length) * 100}%` }}
+                        />
+                      </div>
+                      <ul className="auth-strength-list">
+                        {checks.map((item) => (
+                          <li
+                            key={item.key}
+                            className={item.passed ? "passed" : ""}
+                          >
+                            {item.passed ? <Check size={13} /> : <Circle size={13} />}
+                            <span>{item.label}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
                 </div>
 
                 <div className="auth-field">
                   <label htmlFor="reset-confirm-password">Confirm password*</label>
-                  <input
-                    id="reset-confirm-password"
-                    type={showPassword ? "text" : "password"}
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    placeholder="Re-enter your new password"
-                    autoComplete="new-password"
-                    minLength={8}
-                    required
-                  />
+                  <div className="auth-password-wrap">
+                    <input
+                      id="reset-confirm-password"
+                      type={showConfirm ? "text" : "password"}
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      placeholder="Re-enter your new password"
+                      autoComplete="new-password"
+                      required
+                    />
+                    <button
+                      type="button"
+                      className="auth-eye-btn"
+                      onClick={() => setShowConfirm((v) => !v)}
+                      aria-label={
+                        showConfirm ? "Hide confirm password" : "Show confirm password"
+                      }
+                    >
+                      {showConfirm ? <EyeOff size={17} /> : <Eye size={17} />}
+                    </button>
+                  </div>
                 </div>
 
                 <button

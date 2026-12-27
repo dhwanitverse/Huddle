@@ -37,7 +37,15 @@ const resetLimit = rateLimit({
   limit: 15,
   message: { error: "Too many reset attempts. Try again later." },
 });
-const RESET_TTL_MS = 30 * 60 * 1000;
+const RESET_TTL_MS = 15 * 60 * 1000;
+const strongPassword = z
+  .string()
+  .min(8, "Password must be at least 8 characters.")
+  .refine((s) => Buffer.byteLength(s) <= 72, "Password exceeds 72 bytes.")
+  .refine((s) => /[a-z]/.test(s), "Include at least one lowercase letter.")
+  .refine((s) => /[A-Z]/.test(s), "Include at least one uppercase letter.")
+  .refine((s) => /\d/.test(s), "Include at least one number.")
+  .refine((s) => /[^A-Za-z0-9]/.test(s), "Include at least one special character.");
 const hashToken = (raw) =>
   crypto.createHash("sha256").update(raw).digest("hex");
 auth.post("/register", limit, async (req, res) => {
@@ -126,15 +134,7 @@ auth.post("/forgot-password", resetLimit, async (req, res) => {
     resetUrl,
   });
 
-  const payload = { sent: true, message: genericMessage };
-  if (
-    process.env.NODE_ENV !== "production" &&
-    process.env.EXPOSE_RESET_URL !== "false"
-  ) {
-    payload.debugResetUrl = resetUrl;
-  }
-
-  res.json({ data: payload });
+  res.json({ data: { sent: true, message: genericMessage } });
 });
 
 auth.post("/reset-password", resetLimit, async (req, res) => {
@@ -143,7 +143,7 @@ auth.post("/reset-password", resetLimit, async (req, res) => {
       .string()
       .trim()
       .regex(/^[a-f0-9]{64}$/i, "Reset token format is invalid."),
-    newPassword: password,
+    newPassword: strongPassword,
   });
   const data = schema.parse(req.body ?? {});
   const tokenHash = hashToken(data.token);

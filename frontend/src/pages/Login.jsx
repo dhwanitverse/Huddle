@@ -105,12 +105,7 @@ export default function Login() {
               </div>
 
               <div className="auth-field">
-                <div className="auth-label-row">
-                  <label htmlFor="login-password">Password*</label>
-                  <Link to="/forgot-password" className="auth-forgot-link">
-                    Forgot password?
-                  </Link>
-                </div>
+                <label htmlFor="login-password">Password*</label>
                 <div className="auth-password-wrap">
                   <input
                     id="login-password"
@@ -129,6 +124,11 @@ export default function Login() {
                   >
                     {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
                   </button>
+                </div>
+                <div className="auth-forgot-row">
+                  <Link to="/forgot-password" className="auth-forgot-link">
+                    Forgot Password?
+                  </Link>
                 </div>
               </div>
 
