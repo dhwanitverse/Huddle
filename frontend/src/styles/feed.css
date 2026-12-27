@@ -32,8 +32,10 @@
 /* Left Sidebar */
 .left-sidebar {
   position: sticky;
-  top: 0;
-  height: calc(100vh - 24px);
+  top: 24px;
+  align-self: start;
+  height: calc(100vh - 48px);
+  max-height: calc(100vh - 48px);
   padding-top: 4px;
   padding-bottom: 12px;
   display: flex;
