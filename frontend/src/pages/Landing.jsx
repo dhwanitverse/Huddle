@@ -276,11 +276,6 @@ export default function Landing() {
           <div className="hl-hero-glow" aria-hidden="true" />
           <div className="hl-container hl-hero-grid">
             <div>
-              <div className="hl-hero-label">
-                <span className="hl-hero-dot" aria-hidden="true" />
-                <span>A new way to connect.</span>
-              </div>
-
               <h1 className="hl-hero-title">
                 Where ideas <span>meet people.</span>
               </h1>
