@@ -327,8 +327,20 @@ export default function AuthSlide() {
         {/* Sliding Photo Panel */}
         <aside
           className="auth-right-col auth-slide-photo"
-          aria-label="Designer working on her sketchbook in a sunlit studio"
+          aria-label={isSignup ? "Creative community workspace" : "Designer working in a sunlit studio"}
         >
+          <img
+            src="/auth-login.jpg"
+            alt=""
+            aria-hidden="true"
+            className={`auth-photo-layer ${isSignup ? "" : "is-active"}`}
+          />
+          <img
+            src="/auth-signup.jpg"
+            alt=""
+            aria-hidden="true"
+            className={`auth-photo-layer ${isSignup ? "is-active" : ""}`}
+          />
           <div className="auth-photo-scrim" />
           <div key={isSignup ? "photo-signup" : "photo-login"} className="auth-photo-bottom auth-slide-fade">
             {isSignup ? (

@@ -827,6 +827,28 @@ button {
   overflow: hidden;
 }
 
+.auth-slide-photo {
+  background-image: none;
+}
+
+.auth-photo-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  opacity: 0;
+  transform: scale(1.03);
+  transition: opacity 0.62s ease, transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.auth-photo-layer.is-active {
+  opacity: 1;
+  transform: scale(1);
+}
+
 .auth-slide-form,
 .auth-slide-photo {
   transition:
