@@ -1394,10 +1394,18 @@ async function seed() {
 async function main() {
 
   const uri = process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/huddle";
+  const isLocal = /^mongodb:\/\/(?:127\.0\.0\.1|localhost):[0-9]+\/(?:huddle|huddle_demo|huddle_test)$/.test(uri);
+  const allowRemote =
+    process.argv.includes("--allow-remote") ||
+    process.env.ALLOW_REMOTE_DEMO_SEED === "true";
 
-  if(process.env.NODE_ENV==="production" || !/^mongodb:\/\/(?:127\.0\.0\.1|localhost):[0-9]+\/(?:huddle|huddle_demo|huddle_test)$/.test(uri)) throw Error("Demo commands require a local Huddle database.");
+  if (!isLocal && !allowRemote) {
+    throw Error(
+      "Demo commands require a local Huddle database (or pass --allow-remote / ALLOW_REMOTE_DEMO_SEED=true).",
+    );
+  }
 
-  await mongoose.connect(uri,{serverSelectionTimeoutMS:5000});
+  await mongoose.connect(uri,{serverSelectionTimeoutMS:10000});
 
   if (process.argv.includes("--clear-demo")) {
 
