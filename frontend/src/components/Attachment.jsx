@@ -171,7 +171,7 @@ export function DocumentCard({ name, size, mime, download, previewUrl, slidesUrl
 
   return (
     <div className="documentWrapper">
-      {name && (
+      {name && !isPdf && (
         <div className="documentCard">
           <span className="documentIcon">
             <FileText size={22} />
