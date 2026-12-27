@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import {
   ArrowRight,
+  ArrowUp,
   Sun,
   Moon,
   Menu,
@@ -12,142 +13,222 @@ import {
   Image as ImageIcon,
   Video,
   FileText,
-  Lock,
-  MailCheck,
+  ChevronLeft,
+  ChevronRight,
   ShieldCheck,
+  MailCheck,
+  Lock,
   Download,
+  Trash2,
+  KeyRound,
   Cpu,
   Sparkles,
-  Code2,
   Palette,
   Camera,
+  Gamepad2,
+  Code2,
   GraduationCap,
   Coffee,
-  Gamepad2,
   Lightbulb,
-  MessagesSquare,
 } from "lucide-react";
 import { Brand, Avatar } from "../components/Identity";
 import { api, ago, imageSrc } from "../services/api";
 import { useSession } from "../context/Session";
-import "../styles/landing.css";
+import "../styles/flagship.css";
 
-const CATEGORIES = [
-  { label: "Technology", query: "Technology", icon: Cpu },
-  { label: "Artificial Intelligence", query: "AI", icon: Sparkles },
-  { label: "Web Development", query: "Web", icon: Code2 },
-  { label: "Design", query: "Design", icon: Palette },
-  { label: "Photography", query: "Photography", icon: Camera },
-  { label: "Education", query: "Education", icon: GraduationCap },
-  { label: "Lifestyle", query: "Lifestyle", icon: Coffee },
-  { label: "Gaming", query: "Gaming", icon: Gamepad2 },
-  { label: "Creativity", query: "Creative", icon: Lightbulb },
-  { label: "General Discussions", query: "", icon: MessagesSquare },
+const INTERESTS = [
+  { label: "Technology", q: "Technology", icon: Cpu },
+  { label: "Artificial intelligence", q: "AI", icon: Sparkles },
+  { label: "Design", q: "Design", icon: Palette },
+  { label: "Photography", q: "Photography", icon: Camera },
+  { label: "Gaming", q: "Gaming", icon: Gamepad2 },
+  { label: "Development", q: "Web", icon: Code2 },
+  { label: "Education", q: "Education", icon: GraduationCap },
+  { label: "Lifestyle", q: "Lifestyle", icon: Coffee },
+  { label: "Creativity", q: "Creative", icon: Lightbulb },
 ];
 
-const STEPS = [
+const STORY_SCENES = [
   {
-    num: "01",
-    title: "Create your profile",
-    desc: "Express yourself and introduce yourself to the community.",
+    id: "express",
+    num: "SCENE 01",
+    title: "Express yourself",
+    desc: "Share a quick thought, high-resolution photograph, short video clip or multi-page PDF slide deck from one calm composer.",
   },
   {
-    num: "02",
-    title: "Discover your interests",
-    desc: "Explore people, conversations and content that matter to you.",
+    id: "discover",
+    num: "SCENE 02",
+    title: "Discover your world",
+    desc: "Move effortlessly through curated topics, hashtags and real discussions without algorithmic clutter or endless noise.",
   },
   {
-    num: "03",
-    title: "Start connecting",
-    desc: "Share your thoughts, interact with posts and build meaningful connections.",
+    id: "connect",
+    num: "SCENE 03",
+    title: "Make connections",
+    desc: "Take meaningful public threads into private one-on-one conversations with a focused, distraction-free messaging workspace.",
+  },
+  {
+    id: "identity",
+    num: "SCENE 04",
+    title: "Own your identity",
+    desc: "Shape your personal corner of Huddle with a cropped 3:1 cover banner, avatar, biography and organized media tabs.",
   },
 ];
 
-function extractHashtags(text = "") {
-  const matches = text.match(/#[a-zA-Z0-9_]+/g) || [];
-  return [...new Set(matches)].slice(0, 3);
+const MINI_SLIDES = [
+  { title: "Q1 Design Notes", sub: "Slide 1 of 2 · Swipe preview" },
+  { title: "Key Takeaways", sub: "Slide 2 of 2 · Built for PDFs" },
+];
+
+function extractMedia(post) {
+  if (post?.attachment?.kind === "image" && post.attachment.url) {
+    return imageSrc(post.attachment.url);
+  }
+  if (post?.imageUrl) return imageSrc(post.imageUrl);
+  return null;
 }
 
 function CountUp({ target }) {
   const ref = useRef(null);
-  const [display, setDisplay] = useState(0);
+  const [val, setVal] = useState(0);
 
   useEffect(() => {
     const el = ref.current;
     if (!el || typeof target !== "number") return;
-
-    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) {
-      setDisplay(target);
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      setVal(target);
       return;
     }
-
-    let started = false;
-    const observer = new IntersectionObserver(
+    let done = false;
+    const io = new IntersectionObserver(
       ([entry]) => {
-        if (!entry.isIntersecting || started) return;
-        started = true;
-        const duration = 900;
+        if (!entry.isIntersecting || done) return;
+        done = true;
         const start = performance.now();
-
-        const tick = (now) => {
-          const progress = Math.min(1, (now - start) / duration);
-          const eased = 1 - Math.pow(1 - progress, 3);
-          setDisplay(Math.round(target * eased));
-          if (progress < 1) requestAnimationFrame(tick);
+        const dur = 850;
+        const frame = (now) => {
+          const t = Math.min(1, (now - start) / dur);
+          setVal(Math.round(target * (1 - Math.pow(1 - t, 3))));
+          if (t < 1) requestAnimationFrame(frame);
         };
-        requestAnimationFrame(tick);
-        observer.disconnect();
+        requestAnimationFrame(frame);
+        io.disconnect();
       },
-      { threshold: 0.3 },
+      { threshold: 0.25 },
     );
-
-    observer.observe(el);
-    return () => observer.disconnect();
+    io.observe(el);
+    return () => io.disconnect();
   }, [target]);
 
-  return <span ref={ref}>{display.toLocaleString()}</span>;
+  return <span ref={ref}>{val.toLocaleString()}</span>;
 }
 
 function Reveal({ children, className = "" }) {
   const ref = useRef(null);
-  const [visible, setVisible] = useState(false);
+  const [inView, setInView] = useState(false);
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
-      setVisible(true);
+      setInView(true);
       return;
     }
-    const observer = new IntersectionObserver(
+    const io = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
-          setVisible(true);
-          observer.disconnect();
+          setInView(true);
+          io.disconnect();
         }
       },
-      { threshold: 0.12 },
+      { threshold: 0.1 },
     );
-    observer.observe(el);
-    return () => observer.disconnect();
+    io.observe(el);
+    return () => io.disconnect();
   }, []);
 
   return (
-    <div ref={ref} className={`hl-reveal ${visible ? "is-visible" : ""} ${className}`}>
+    <div ref={ref} className={`hf-reveal ${inView ? "is-in" : ""} ${className}`}>
       {children}
     </div>
   );
 }
 
-function mediaUrlForPost(post) {
-  if (post?.attachment?.kind === "image" && post.attachment.url) {
-    return imageSrc(post.attachment.url);
+function StoryVisual({ scene, samplePost }) {
+  if (scene === 0) {
+    return (
+      <div className="hf-scene hf-scene-box" key="express">
+        <div className="hf-scene-input">
+          Just shipped our new photography series — curious what everyone thinks about the warm afternoon light.
+        </div>
+        <div className="hf-scene-bar">
+          <span className="hf-scene-chip"><ImageIcon size={14} /> Photo</span>
+          <span className="hf-scene-chip"><Video size={14} /> Video</span>
+          <span className="hf-scene-chip"><FileText size={14} /> PDF</span>
+          <span className="hf-scene-send">Publish</span>
+        </div>
+      </div>
+    );
   }
-  if (post?.imageUrl) {
-    return imageSrc(post.imageUrl);
+  if (scene === 1) {
+    const media = extractMedia(samplePost);
+    return (
+      <div className="hf-scene hf-scene-box" key="discover">
+        <div className="hf-person-row" style={{ marginBottom: 10 }}>
+          <Avatar
+            name={samplePost?.authorUsername || "creator"}
+            size={34}
+            src={samplePost?.authorAvatarUrl}
+          />
+          <div className="hf-person-meta">
+            <strong>@{samplePost?.authorUsername || "huddle_member"}</strong>
+            <span>{samplePost ? ago(samplePost.createdAt) : "Live feed preview"}</span>
+          </div>
+        </div>
+        <p className="hf-node-text" style={{ marginTop: 0 }}>
+          {samplePost?.text || "Explore real conversations across design, code, photography and culture."}
+        </p>
+        {media && (
+          <img
+            src={media}
+            alt="Community post preview"
+            className="hf-eco-img"
+            style={{ height: 155, marginBottom: 0 }}
+            loading="lazy"
+          />
+        )}
+        <div className="hf-node-foot">
+          <span><Heart size={14} /> {samplePost?.likeCount ?? 0}</span>
+          <span><MessageCircle size={14} /> {samplePost?.commentCount ?? 0}</span>
+          <span><Bookmark size={14} /> Save</span>
+        </div>
+      </div>
+    );
   }
-  return null;
+  if (scene === 2) {
+    return (
+      <div className="hf-scene hf-scene-box" key="connect">
+        <div className="hf-chat-bubble in">Hey! Loved the notes in your latest thread.</div>
+        <div className="hf-chat-bubble out">Appreciate that — glad they were helpful!</div>
+        <div className="hf-chat-bubble in">Are you posting the full slide deck next week?</div>
+      </div>
+    );
+  }
+  return (
+    <div className="hf-scene hf-scene-box" key="identity">
+      <div className="hf-profile-banner" />
+      <div className="hf-profile-mock">
+        <div className="hf-profile-ring">H.</div>
+        <span className="hf-scene-chip">Edit profile</span>
+      </div>
+      <div style={{ padding: "0 14px 8px" }}>
+        <strong style={{ display: "block", fontSize: "0.98rem" }}>Your Name</strong>
+        <span style={{ fontSize: "0.8rem", color: "var(--hf-muted)" }}>
+          @yourhandle · Designer &amp; curious builder
+        </span>
+      </div>
+    </div>
+  );
 }
 
 export default function Landing() {
@@ -157,11 +238,17 @@ export default function Landing() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [stats, setStats] = useState(null);
   const [posts, setPosts] = useState([]);
-  const [postsLoading, setPostsLoading] = useState(true);
-  const [postsError, setPostsError] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  const [activeScene, setActiveScene] = useState(0);
+  const [miniSlide, setMiniSlide] = useState(0);
+  const [savedDemo, setSavedDemo] = useState(false);
+
+  const ecoRef = useRef(null);
+  const stepRefs = useRef([]);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
+    const onScroll = () => setScrolled(window.scrollY > 36);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -179,15 +266,13 @@ export default function Landing() {
     api
       .get("/posts")
       .then((res) => {
-        if (!active) return;
-        const rows = Array.isArray(res.data?.data) ? res.data.data : [];
-        setPosts(rows);
+        if (active) setPosts(Array.isArray(res.data?.data) ? res.data.data : []);
       })
       .catch(() => {
-        if (active) setPostsError(true);
+        if (active) setError(true);
       })
       .finally(() => {
-        if (active) setPostsLoading(false);
+        if (active) setLoading(false);
       });
 
     return () => {
@@ -195,56 +280,95 @@ export default function Landing() {
     };
   }, []);
 
-  const showcase = useMemo(() => {
-    const withImage = posts.find((p) => mediaUrlForPost(p) && p.text);
-    const primary = withImage || posts[0] || null;
-    const secondary = posts.find((p) => p._id !== primary?._id && p.text) || null;
-    const reply = posts.find((p) => p._id !== primary?._id && p._id !== secondary?._id) || secondary;
-    return { primary, secondary, reply };
+  useEffect(() => {
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const idx = Number(entry.target.dataset.scene);
+            if (!Number.isNaN(idx)) setActiveScene(idx);
+          }
+        });
+      },
+      { rootMargin: "-35% 0px -45% 0px", threshold: 0.1 },
+    );
+    stepRefs.current.forEach((el) => el && io.observe(el));
+    return () => io.disconnect();
+  }, []);
+
+  const curated = useMemo(() => {
+    const photoPost = posts.find((p) => extractMedia(p) && p.text) || posts.find((p) => extractMedia(p)) || posts[0] || null;
+    const secondary = posts.find((p) => p._id !== photoPost?._id && p.text) || null;
+    const bubble = posts.find((p) => p._id !== photoPost?._id && p._id !== secondary?._id) || secondary;
+    const editorial = posts.slice(0, 5);
+    const uniqueAuthors = [];
+    const seen = new Set();
+    for (const p of posts) {
+      if (p.authorUsername && !seen.has(p.authorUsername)) {
+        seen.add(p.authorUsername);
+        uniqueAuthors.push({ username: p.authorUsername, avatarUrl: p.authorAvatarUrl });
+      }
+      if (uniqueAuthors.length >= 6) break;
+    }
+    return { photoPost, secondary, bubble, editorial, uniqueAuthors };
   }, [posts]);
 
-  const communityPosts = useMemo(() => posts.slice(0, 6), [posts]);
+  const handleEcoMove = (e) => {
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    const el = ecoRef.current;
+    if (!el || window.innerWidth <= 768) return;
+    const rect = el.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width - 0.5) * 18;
+    const y = ((e.clientY - rect.top) / rect.height - 0.5) * 14;
+    el.style.setProperty("--px", `${x.toFixed(1)}px`);
+    el.style.setProperty("--py", `${y.toFixed(1)}px`);
+  };
+
+  const resetEcoMove = () => {
+    const el = ecoRef.current;
+    if (!el) return;
+    el.style.setProperty("--px", "0px");
+    el.style.setProperty("--py", "0px");
+  };
 
   if (ready && user) {
     return <Navigate to="/feed" replace />;
   }
 
   const closeMenu = () => setMenuOpen(false);
+  const totalInteractions = (stats?.totalLikes ?? 0) + (stats?.totalComments ?? 0);
 
   return (
-    <div className="hl-page" id="top">
-      {/* Sticky Navigation Bar */}
-      <header className={`hl-nav ${scrolled ? "is-scrolled" : ""}`}>
-        <div className="hl-nav-inner">
+    <div className="hf-root" id="top">
+      {/* 03 — Floating Navigation */}
+      <header className={`hf-nav-shell ${scrolled ? "is-scrolled" : ""}`}>
+        <div className="hf-nav-bar">
           <Brand to="/" />
 
-          <nav className="hl-nav-links" aria-label="Primary navigation">
-            <a href="#top">Home</a>
-            <Link to="/explore">Explore</Link>
+          <nav className="hf-nav-links" aria-label="Main navigation">
+            <a href="#discover">Discover</a>
             <a href="#community">Community</a>
-            <a href="#features">Features</a>
+            <a href="#experience">Experience</a>
           </nav>
 
-          <div className="hl-nav-actions">
+          <div className="hf-nav-actions">
             <button
               type="button"
-              className="hl-icon-btn"
+              className="hf-icon-btn"
               onClick={toggleTheme}
-              aria-label={
-                theme === "dark" ? "Switch to light theme" : "Switch to dark theme"
-              }
+              aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
             >
               {theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}
             </button>
-            <Link to="/login" className="hl-btn-ghost">
-              Log in
+            <Link to="/login" className="hf-btn-text">
+              Sign in
             </Link>
-            <Link to="/signup" className="hl-btn-primary">
-              Get started
+            <Link to="/signup" className="hf-btn-primary">
+              Join Huddle
             </Link>
             <button
               type="button"
-              className="hl-icon-btn hl-mobile-toggle"
+              className="hf-icon-btn hf-mobile-btn"
               onClick={() => setMenuOpen((v) => !v)}
               aria-label={menuOpen ? "Close menu" : "Open menu"}
               aria-expanded={menuOpen}
@@ -254,550 +378,590 @@ export default function Landing() {
           </div>
         </div>
 
-        <div className={`hl-mobile-menu ${menuOpen ? "is-open" : ""}`}>
-          <a href="#top" onClick={closeMenu}>Home</a>
-          <Link to="/explore" onClick={closeMenu}>Explore</Link>
+        <div className={`hf-mobile-drawer ${menuOpen ? "is-open" : ""}`}>
+          <a href="#discover" onClick={closeMenu}>Discover</a>
           <a href="#community" onClick={closeMenu}>Community</a>
-          <a href="#features" onClick={closeMenu}>Features</a>
-          <div className="hl-mobile-menu-actions">
-            <Link to="/login" className="hl-btn-secondary" onClick={closeMenu}>
-              Log in
-            </Link>
-            <Link to="/signup" className="hl-btn-primary" onClick={closeMenu}>
-              Get started
-            </Link>
+          <a href="#experience" onClick={closeMenu}>Experience</a>
+          <Link to="/feed" onClick={closeMenu}>Explore feed</Link>
+          <div className="hf-mobile-drawer-cta">
+            <Link to="/login" className="hf-btn-outline" onClick={closeMenu}>Sign in</Link>
+            <Link to="/signup" className="hf-btn-primary" onClick={closeMenu}>Join Huddle</Link>
           </div>
         </div>
       </header>
 
       <main>
-        {/* Full-Width Hero Section */}
-        <section className="hl-hero">
-          <div className="hl-hero-glow" aria-hidden="true" />
-          <div className="hl-container hl-hero-grid">
+        {/* 04 — Cinematic Hero */}
+        <section className="hf-hero">
+          <div className="hf-hero-atmosphere" aria-hidden="true" />
+          <div className="hf-wrap hf-hero-grid">
             <div>
-              <h1 className="hl-hero-title">
-                Where ideas <span>meet people.</span>
+              <p className="hf-eyebrow hf-stagger-1">The internet, made human.</p>
+              <h1 className="hf-hero-title hf-stagger-2">
+                Different minds.
+                <br />
+                <span className="hf-hero-accent">One place.</span>
               </h1>
-
-              <p className="hl-hero-desc">
-                Discover new perspectives, share what matters, and connect with a
-                community that inspires you. Your conversations, creativity and
-                connections — all in one place.
+              <p className="hf-hero-sub hf-stagger-3">
+                A space for curious minds, creators and everyday conversations. Share
+                your world, discover new perspectives and find people who get you.
               </p>
-
-              <div className="hl-hero-ctas">
-                <Link to="/signup" className="hl-btn-primary hl-btn-lg">
-                  <span>Join Huddle</span>
+              <div className="hf-hero-ctas hf-stagger-4">
+                <Link to="/signup" className="hf-btn-primary hf-btn-lg">
+                  <span>Find your people</span>
                   <ArrowRight size={17} />
                 </Link>
-                <Link to="/feed" className="hl-btn-secondary hl-btn-lg">
-                  Explore Community
+                <Link to="/feed" className="hf-btn-outline">
+                  Explore Huddle
                 </Link>
               </div>
             </div>
 
-            {/* Layered Social Product Showcase */}
-            <div className="hl-showcase" aria-label="Live Huddle community previews">
-              {postsLoading ? (
-                <div className="hl-showcase-skeleton" aria-hidden="true">
-                  <div className="hl-shimmer" style={{ width: "55%", height: 18, marginBottom: 18 }} />
-                  <div className="hl-shimmer" style={{ width: "100%", height: 130, marginBottom: 14 }} />
-                  <div className="hl-shimmer" style={{ width: "80%", height: 14, marginBottom: 8 }} />
-                  <div className="hl-shimmer" style={{ width: "45%", height: 14 }} />
-                </div>
-              ) : showcase.primary ? (
+            <div
+              className="hf-ecosystem hf-stagger-3"
+              ref={ecoRef}
+              onMouseMove={handleEcoMove}
+              onMouseLeave={resetEcoMove}
+              aria-label="Interactive Huddle community ecosystem preview"
+            >
+              <svg className="hf-eco-lines" viewBox="0 0 560 480" aria-hidden="true">
+                <path d="M 110 110 Q 220 140 270 210" />
+                <path d="M 430 95 Q 360 155 310 215" />
+                <path d="M 120 390 Q 210 340 265 290" />
+              </svg>
+
+              {curated.photoPost ? (
                 <>
-                  {showcase.secondary && (
-                    <article className="hl-float-card hl-showcase-back" aria-hidden="true">
-                      <div className="hl-mini-head">
+                  {curated.secondary && (
+                    <article className="hf-eco-node hf-eco-secondary" aria-hidden="true">
+                      <div className="hf-person-row">
                         <Avatar
-                          name={showcase.secondary.authorUsername}
-                          size={30}
-                          src={showcase.secondary.authorAvatarUrl}
+                          name={curated.secondary.authorUsername}
+                          size={28}
+                          src={curated.secondary.authorAvatarUrl}
                         />
-                        <div className="hl-mini-meta">
-                          <strong>@{showcase.secondary.authorUsername}</strong>
-                          <span>{ago(showcase.secondary.createdAt)}</span>
+                        <div className="hf-person-meta">
+                          <strong>@{curated.secondary.authorUsername}</strong>
+                          <span>{ago(curated.secondary.createdAt)}</span>
                         </div>
                       </div>
-                      <p className="hl-mini-text">
-                        {showcase.secondary.text || "Shared a new update on Huddle."}
-                      </p>
-                      <div className="hl-mini-actions">
-                        <span>
-                          <Heart size={13} /> {showcase.secondary.likeCount ?? 0}
-                        </span>
-                        <span>
-                          <MessageCircle size={13} /> {showcase.secondary.commentCount ?? 0}
-                        </span>
-                      </div>
+                      <p className="hf-node-text">{curated.secondary.text}</p>
                     </article>
                   )}
 
-                  <article className="hl-float-card hl-showcase-main">
-                    <div className="hl-mini-head">
+                  <article className="hf-eco-node hf-eco-primary">
+                    <div className="hf-person-row">
                       <Avatar
-                        name={showcase.primary.authorUsername}
+                        name={curated.photoPost.authorUsername}
                         size={36}
-                        src={showcase.primary.authorAvatarUrl}
+                        src={curated.photoPost.authorAvatarUrl}
                       />
-                      <div className="hl-mini-meta">
-                        <strong>@{showcase.primary.authorUsername}</strong>
-                        <span>{ago(showcase.primary.createdAt)}</span>
+                      <div className="hf-person-meta">
+                        <strong>@{curated.photoPost.authorUsername}</strong>
+                        <span>{ago(curated.photoPost.createdAt)}</span>
                       </div>
                     </div>
-                    {showcase.primary.text && (
-                      <p className="hl-mini-text">{showcase.primary.text}</p>
+                    {curated.photoPost.text && (
+                      <p className="hf-node-text">{curated.photoPost.text}</p>
                     )}
-                    {mediaUrlForPost(showcase.primary) && (
+                    {extractMedia(curated.photoPost) && (
                       <img
-                        src={mediaUrlForPost(showcase.primary)}
-                        alt={`Post by @${showcase.primary.authorUsername}`}
-                        className="hl-mini-media"
+                        src={extractMedia(curated.photoPost)}
+                        alt={`Shared by @${curated.photoPost.authorUsername}`}
+                        className="hf-eco-img"
                         loading="eager"
                       />
                     )}
-                    <div className="hl-mini-actions">
-                      <span>
-                        <Heart size={14} /> {showcase.primary.likeCount ?? 0}
-                      </span>
-                      <span>
-                        <MessageCircle size={14} /> {showcase.primary.commentCount ?? 0}
-                      </span>
-                      <span>
-                        <Bookmark size={14} /> Save
-                      </span>
+                    <div className="hf-node-foot">
+                      <span><Heart size={14} /> {curated.photoPost.likeCount ?? 0}</span>
+                      <span><MessageCircle size={14} /> {curated.photoPost.commentCount ?? 0}</span>
+                      <span><Bookmark size={14} /> Save</span>
                     </div>
                   </article>
 
-                  {showcase.reply && (
-                    <div className="hl-float-card hl-showcase-reply" aria-hidden="true">
-                      <div className="hl-mini-head" style={{ marginBottom: 6 }}>
+                  <div className="hf-eco-node hf-eco-reaction" aria-hidden="true">
+                    <Heart size={14} fill="currentColor" />
+                    <span>Live community activity</span>
+                  </div>
+
+                  {curated.bubble && (
+                    <div className="hf-eco-node hf-eco-bubble" aria-hidden="true">
+                      <div className="hf-person-row">
                         <Avatar
-                          name={showcase.reply.authorUsername}
+                          name={curated.bubble.authorUsername}
                           size={24}
-                          src={showcase.reply.authorAvatarUrl}
+                          src={curated.bubble.authorAvatarUrl}
                         />
-                        <div className="hl-mini-meta">
-                          <strong>@{showcase.reply.authorUsername}</strong>
-                          <span>Active in the thread</span>
+                        <div className="hf-person-meta">
+                          <strong>@{curated.bubble.authorUsername}</strong>
+                          <span>Joined the conversation</span>
                         </div>
                       </div>
                     </div>
                   )}
+
+                  <span className="hf-eco-caption">Real public posts from Huddle</span>
                 </>
               ) : (
-                <article className="hl-float-card hl-showcase-main">
-                  <div className="hl-mini-head">
+                <div className="hf-eco-node hf-eco-primary">
+                  <div className="hf-person-row">
                     <Avatar name="Huddle" size={36} />
-                    <div className="hl-mini-meta">
+                    <div className="hf-person-meta">
                       <strong>Huddle</strong>
-                      <span>Live community feed</span>
+                      <span>Illustrative preview</span>
                     </div>
                   </div>
-                  <p className="hl-mini-text">
-                    Publish text, photos, short videos, and PDF slides. Start a thread
-                    and connect with thoughtful builders worldwide.
+                  <p className="hf-node-text">
+                    Share thoughts, photography, videos and PDF slide decks in one human-centered community feed.
                   </p>
-                  <div className="hl-mini-actions">
-                    <span><ImageIcon size={14} /> Photos</span>
-                    <span><Video size={14} /> Video</span>
-                    <span><FileText size={14} /> Slides</span>
-                  </div>
-                </article>
+                </div>
               )}
             </div>
           </div>
         </section>
 
-        {/* Live Community Statistics */}
+        {/* 05 — Community Activity Strip */}
         {stats && (
-          <section className="hl-stats-band" aria-label="Live community statistics">
-            <div className="hl-container hl-stats-row">
-              <div className="hl-stat-item">
-                <span className="hl-stat-value">
-                  <CountUp target={stats.memberCount ?? 0} />
-                </span>
-                <span className="hl-stat-label">Community members</span>
+          <section className="hf-activity" aria-label="Live community activity">
+            <div className="hf-wrap hf-activity-inner">
+              {curated.uniqueAuthors.length > 0 && (
+                <div className="hf-avatar-stack" aria-hidden="true">
+                  {curated.uniqueAuthors.map((a) => (
+                    <Avatar key={a.username} name={a.username} size={32} src={a.avatarUrl} />
+                  ))}
+                </div>
+              )}
+
+              <div className="hf-activity-metrics">
+                <div className="hf-metric">
+                  <strong><CountUp target={stats.memberCount ?? 0} /></strong>
+                  <span>members</span>
+                </div>
+                <span className="hf-metric-sep" aria-hidden="true" />
+                <div className="hf-metric">
+                  <strong><CountUp target={stats.totalPosts ?? 0} /></strong>
+                  <span>posts shared</span>
+                </div>
+                <span className="hf-metric-sep" aria-hidden="true" />
+                <div className="hf-metric">
+                  <strong><CountUp target={totalInteractions} /></strong>
+                  <span>interactions</span>
+                </div>
               </div>
-              <div className="hl-stat-item">
-                <span className="hl-stat-value">
-                  <CountUp target={stats.totalPosts ?? 0} />
-                </span>
-                <span className="hl-stat-label">Posts shared</span>
-              </div>
-              <div className="hl-stat-item">
-                <span className="hl-stat-value">
-                  <CountUp target={stats.totalComments ?? 0} />
-                </span>
-                <span className="hl-stat-label">Conversations through comments</span>
-              </div>
-              <div className="hl-stat-item">
-                <span className="hl-stat-value">
-                  <CountUp target={stats.totalLikes ?? 0} />
-                </span>
-                <span className="hl-stat-label">Likes and interactions</span>
+
+              <div className="hf-activity-topics">
+                {["Design", "AI", "Photography"].map((topic) => (
+                  <Link
+                    key={topic}
+                    to={`/feed?q=${encodeURIComponent(topic)}`}
+                    className="hf-topic-pill"
+                  >
+                    #{topic}
+                  </Link>
+                ))}
               </div>
             </div>
           </section>
         )}
 
-        {/* Discover the Community */}
-        <section className="hl-section" id="community">
-          <div className="hl-container">
-            <Reveal className="hl-section-head is-center">
-              <span className="hl-section-eyebrow">Community</span>
-              <h2>Good conversations start here.</h2>
+        {/* 06 — Living Community Showcase */}
+        <section className="hf-section" id="community">
+          <div className="hf-wrap">
+            <Reveal className="hf-sec-head is-wide">
+              <h2>The world looks different through someone else&apos;s eyes.</h2>
               <p>
-                Explore what people are sharing, discussing and creating on Huddle.
+                Real posts, photography, notes and threads shared openly by the Huddle community.
               </p>
             </Reveal>
 
-            {postsLoading ? (
-              <div className="hl-masonry">
-                {[1, 2, 3].map((n) => (
-                  <div key={n} className="hl-post-tile">
-                    <div className="hl-shimmer" style={{ width: "45%", height: 16 }} />
-                    <div className="hl-shimmer" style={{ width: "100%", height: 74 }} />
-                    <div className="hl-shimmer" style={{ width: "60%", height: 14 }} />
-                  </div>
-                ))}
-              </div>
-            ) : postsError ? (
-              <div className="hl-empty-box">
-                Unable to load community posts right now. Visit the feed to retry.
-              </div>
-            ) : communityPosts.length === 0 ? (
-              <div className="hl-empty-box">
-                No public posts yet. Join Huddle and start the first conversation.
-              </div>
-            ) : (
-              <div className="hl-masonry">
-                {communityPosts.map((post) => {
-                  const media = mediaUrlForPost(post);
-                  const tags = extractHashtags(post.text);
+            <div className="hf-editorial-grid">
+              {loading ? (
+                <>
+                  <div className="hf-skeleton hf-ed-feature" />
+                  <div className="hf-skeleton hf-ed-half" />
+                  <div className="hf-skeleton hf-ed-half" />
+                </>
+              ) : error ? (
+                <div className="hf-empty-state">
+                  Could not load community posts right now. Open the feed to try again.
+                </div>
+              ) : curated.editorial.length === 0 ? (
+                <div className="hf-empty-state">
+                  No public posts yet. Be the first person to share something on Huddle.
+                </div>
+              ) : (
+                curated.editorial.map((post, idx) => {
+                  const media = extractMedia(post);
+                  const cls =
+                    idx === 0
+                      ? "hf-ed-feature"
+                      : idx <= 2
+                        ? "hf-ed-half"
+                        : "hf-ed-third";
                   return (
-                    <article key={post._id} className="hl-post-tile">
-                      <Link to={`/u/${post.authorUsername}`} className="hl-mini-head" style={{ marginBottom: 0 }}>
-                        <Avatar
-                          name={post.authorUsername}
-                          size={34}
-                          src={post.authorAvatarUrl}
-                        />
-                        <div className="hl-mini-meta">
-                          <strong>@{post.authorUsername}</strong>
-                          <span>{ago(post.createdAt)}</span>
-                        </div>
-                      </Link>
-
-                      {post.text && (
-                        <p className="hl-post-tile-text">
-                          {post.text.length > 220 ? `${post.text.slice(0, 220)}…` : post.text}
-                        </p>
-                      )}
+                    <article key={post._id} className={`hf-ed-card ${cls}`}>
+                      <div>
+                        <Link to={`/u/${post.authorUsername}`} className="hf-person-row" style={{ marginBottom: 12 }}>
+                          <Avatar name={post.authorUsername} size={34} src={post.authorAvatarUrl} />
+                          <div className="hf-person-meta">
+                            <strong>@{post.authorUsername}</strong>
+                            <span>{ago(post.createdAt)}</span>
+                          </div>
+                        </Link>
+                        {post.text && (
+                          <p className="hf-ed-text">
+                            {post.text.length > (idx === 0 ? 220 : 140)
+                              ? `${post.text.slice(0, idx === 0 ? 220 : 140)}…`
+                              : post.text}
+                          </p>
+                        )}
+                      </div>
 
                       {media && (
                         <img
                           src={media}
-                          alt={`Post media by @${post.authorUsername}`}
-                          className="hl-post-tile-img"
+                          alt={`Post by @${post.authorUsername}`}
+                          className={idx === 0 ? "hf-ed-media" : "hf-ed-media-sm"}
                           loading="lazy"
                         />
                       )}
 
-                      {tags.length > 0 && (
-                        <div className="hl-post-tile-tags">
-                          {tags.map((tag) => (
-                            <Link
-                              key={tag}
-                              to={`/feed?q=${encodeURIComponent(tag.slice(1))}`}
-                              className="hl-tag-chip"
-                            >
-                              {tag}
-                            </Link>
-                          ))}
+                      <div className="hf-ed-foot">
+                        <div className="hf-ed-counts">
+                          <span><Heart size={14} /> {post.likeCount ?? 0}</span>
+                          <span><MessageCircle size={14} /> {post.commentCount ?? 0}</span>
                         </div>
-                      )}
-
-                      <div className="hl-post-tile-footer">
-                        <div>
-                          <span>
-                            <Heart size={13} /> {post.likeCount ?? 0}
-                          </span>
-                          <span>
-                            <MessageCircle size={13} /> {post.commentCount ?? 0}
-                          </span>
-                        </div>
-                        <Link to="/feed" style={{ color: "var(--hl-accent)", fontWeight: 500 }}>
-                          Read thread
+                        <Link to="/feed" style={{ color: "var(--hf-highlight)", fontWeight: 600 }}>
+                          Open feed →
                         </Link>
                       </div>
                     </article>
                   );
-                })}
+                })
+              )}
+            </div>
+          </div>
+        </section>
+
+        {/* 07 — Immersive Product Storytelling */}
+        <section className="hf-section hf-section-elevated" id="experience">
+          <div className="hf-wrap">
+            <Reveal className="hf-sec-head">
+              <h2>More than a feed.</h2>
+              <p>Every part of Huddle is crafted to feel immediate, expressive and calm.</p>
+            </Reveal>
+
+            <div className="hf-story-grid">
+              <div className="hf-story-steps">
+                {STORY_SCENES.map((s, idx) => (
+                  <div
+                    key={s.id}
+                    data-scene={idx}
+                    ref={(el) => {
+                      stepRefs.current[idx] = el;
+                    }}
+                    className={`hf-story-step ${activeScene === idx ? "is-active" : ""}`}
+                    onClick={() => setActiveScene(idx)}
+                  >
+                    <span className="hf-story-num">{s.num}</span>
+                    <h3>{s.title}</h3>
+                    <p>{s.desc}</p>
+                  </div>
+                ))}
               </div>
-            )}
 
-            <div className="hl-community-cta">
-              <Link to="/feed" className="hl-btn-primary hl-btn-lg">
-                <span>Explore the community</span>
-                <ArrowRight size={17} />
-              </Link>
+              <div className="hf-story-stage-wrap">
+                <div className="hf-story-stage">
+                  <span className="hf-story-label">
+                    {activeScene === 1 && curated.photoPost
+                      ? "Live feed sample"
+                      : "Illustrative interface preview"}
+                  </span>
+                  <StoryVisual scene={activeScene} samplePost={curated.photoPost} />
+                </div>
+              </div>
             </div>
           </div>
         </section>
 
-        {/* Platform Features Bento Grid */}
-        <section className="hl-section hl-section-alt" id="features">
-          <div className="hl-container">
-            <Reveal className="hl-section-head">
-              <span className="hl-section-eyebrow">Features</span>
-              <h2>Everything you need to stay connected.</h2>
-              <p>
-                Thoughtful tools designed to keep your conversations fast, calm and
-                focused on the people behind every post.
-              </p>
+        {/* 08 — Editorial Feature Architecture */}
+        <section className="hf-section">
+          <div className="hf-wrap">
+            <Reveal className="hf-sec-head">
+              <h2>Built around you.</h2>
+              <p>Thoughtful interactions designed for real people and everyday creativity.</p>
             </Reveal>
 
-            <div className="hl-bento">
-              <article className="hl-bento-card hl-bento-wide">
-                <div className="hl-bento-copy">
-                  <h3>Share your perspective</h3>
-                  <p>
-                    Publish text, photos, videos and PDF slide decks with instant
-                    previews and clean swipeable carousels.
-                  </p>
+            <div className="hf-bento">
+              <article className="hf-bento-tile hf-span-7">
+                <div>
+                  <h3>Rich media publishing</h3>
+                  <p>Post text, photos, MP4/WebM video and swipeable PDF slide decks right in the feed.</p>
                 </div>
-                <div className="hl-bento-visual hl-mock-composer" aria-hidden="true">
-                  <div className="hl-mock-input">What&apos;s happening in your world?</div>
-                  <div className="hl-mock-pills">
-                    <span className="hl-mock-pill"><ImageIcon size={13} /> Photo</span>
-                    <span className="hl-mock-pill"><Video size={13} /> Video</span>
-                    <span className="hl-mock-pill"><FileText size={13} /> PDF Slides</span>
-                    <span className="hl-mock-publish">Post</span>
+                <div className="hf-mini-slide">
+                  <div>
+                    <strong style={{ display: "block", fontSize: "0.94rem" }}>
+                      {MINI_SLIDES[miniSlide].title}
+                    </strong>
+                    <span style={{ fontSize: "0.78rem", color: "var(--hf-muted)" }}>
+                      {MINI_SLIDES[miniSlide].sub}
+                    </span>
+                  </div>
+                  <div style={{ display: "flex", gap: 6 }}>
+                    <button
+                      type="button"
+                      className="hf-icon-btn"
+                      aria-label="Previous preview slide"
+                      onClick={() => setMiniSlide(0)}
+                      disabled={miniSlide === 0}
+                    >
+                      <ChevronLeft size={16} />
+                    </button>
+                    <button
+                      type="button"
+                      className="hf-icon-btn"
+                      aria-label="Next preview slide"
+                      onClick={() => setMiniSlide(1)}
+                      disabled={miniSlide === 1}
+                    >
+                      <ChevronRight size={16} />
+                    </button>
                   </div>
                 </div>
               </article>
 
-              <article className="hl-bento-card">
-                <div className="hl-bento-copy">
-                  <h3>Meaningful conversations</h3>
-                  <p>
-                    Connect with other members through private direct messaging in a
-                    focused two-pane workspace.
-                  </p>
+              <article className="hf-bento-tile hf-span-5">
+                <div>
+                  <h3>Saved posts</h3>
+                  <p>Bookmark threads and guides you want to return to later.</p>
                 </div>
-                <div className="hl-bento-visual hl-mock-chat" aria-hidden="true">
-                  <div className="hl-bubble in">Loved your architecture notes!</div>
-                  <div className="hl-bubble out">Thanks — happy to share the deck.</div>
-                </div>
-              </article>
-
-              <article className="hl-bento-card">
-                <div className="hl-bento-copy">
-                  <h3>Discover something new</h3>
-                  <p>
-                    Explore trending topics, hashtags and community posts curated
-                    around your interests.
-                  </p>
-                </div>
-                <div className="hl-bento-visual" aria-hidden="true">
-                  <div className="hl-mock-pills">
-                    <span className="hl-tag-chip">#Design</span>
-                    <span className="hl-tag-chip">#WebDev</span>
-                    <span className="hl-tag-chip">#AI</span>
-                    <span className="hl-tag-chip">#Photography</span>
-                    <span className="hl-tag-chip">#Startups</span>
-                  </div>
+                <div>
+                  <button
+                    type="button"
+                    className={`hf-bookmark-btn ${savedDemo ? "is-saved" : ""}`}
+                    onClick={() => setSavedDemo((v) => !v)}
+                  >
+                    <Bookmark size={16} fill={savedDemo ? "currentColor" : "none"} />
+                    <span>{savedDemo ? "Saved to Bookmarks" : "Try bookmarking"}</span>
+                  </button>
                 </div>
               </article>
 
-              <article className="hl-bento-card">
-                <div className="hl-bento-copy">
-                  <h3>Make it yours</h3>
-                  <p>
-                    Customize your profile, avatar, 3:1 cropped banner and personal
-                    information anytime.
-                  </p>
+              <article className="hf-bento-tile hf-span-4">
+                <div>
+                  <h3>Private conversations</h3>
+                  <p>Move beyond public comments with dedicated direct messaging.</p>
                 </div>
-                <div className="hl-bento-visual" aria-hidden="true">
-                  <div className="hl-mock-banner" />
-                  <div className="hl-mock-profile-row">
-                    <div className="hl-mock-avatar">H.</div>
-                    <div className="hl-mini-meta">
-                      <strong>Your Name</strong>
-                      <span>@yourhandle</span>
-                    </div>
-                  </div>
+                <div className="hf-chat-bubble in" style={{ marginBottom: 0 }}>
+                  See you in the design thread!
                 </div>
               </article>
 
-              <article className="hl-bento-card">
-                <div className="hl-bento-copy">
-                  <h3>Save what matters</h3>
+              <article className="hf-bento-tile hf-span-8">
+                <div>
+                  <h3>Personalized profiles &amp; discovery</h3>
                   <p>
-                    Bookmark interesting posts, guides and discussions to revisit
-                    whenever you need them.
+                    Customize your avatar, bio and cropped 3:1 banner, and explore topics that
+                    spark your curiosity.
                   </p>
                 </div>
-                <div className="hl-bento-visual" aria-hidden="true">
-                  <div className="hl-sec-item">
-                    <Bookmark size={15} />
-                    <span>Saved for later</span>
-                  </div>
-                </div>
-              </article>
-
-              <article className="hl-bento-card hl-bento-wide">
-                <div className="hl-bento-copy">
-                  <h3>Privacy comes first</h3>
-                  <p>
-                    Protected from day one with modern authentication, encrypted token
-                    flows and transparent control over your data.
-                  </p>
-                </div>
-                <div className="hl-bento-visual hl-mock-security-grid" aria-hidden="true">
-                  <div className="hl-sec-item">
-                    <ShieldCheck size={15} />
-                    <span>Google Sign-In &amp; HttpOnly sessions</span>
-                  </div>
-                  <div className="hl-sec-item">
-                    <MailCheck size={15} />
-                    <span>15-min email password recovery</span>
-                  </div>
-                  <div className="hl-sec-item">
-                    <Lock size={15} />
-                    <span>Private member messaging</span>
-                  </div>
-                  <div className="hl-sec-item">
-                    <Download size={15} />
-                    <span>Full account archive export</span>
-                  </div>
+                <div className="hf-activity-topics">
+                  {["#Technology", "#Design", "#Photography", "#WebDev", "#AI"].map((t) => (
+                    <Link
+                      key={t}
+                      to={`/feed?q=${encodeURIComponent(t.slice(1))}`}
+                      className="hf-topic-pill"
+                    >
+                      {t}
+                    </Link>
+                  ))}
                 </div>
               </article>
             </div>
           </div>
         </section>
 
-        {/* How Huddle Works */}
-        <section className="hl-section">
-          <div className="hl-container">
-            <Reveal className="hl-section-head">
-              <span className="hl-section-eyebrow">How it works</span>
-              <h2>Get started in three simple steps.</h2>
+        {/* 09 — Discover Your Interests */}
+        <section className="hf-section hf-section-elevated" id="discover">
+          <div className="hf-wrap">
+            <Reveal className="hf-sec-head is-wide">
+              <h2>Whatever you&apos;re into, there&apos;s a conversation waiting.</h2>
+              <p>Jump straight into the topics that matter most to you.</p>
             </Reveal>
 
-            <div className="hl-steps">
-              {STEPS.map((step) => (
-                <article key={step.num} className="hl-step">
-                  <span className="hl-step-num">{step.num}</span>
-                  <h3>{step.title}</h3>
-                  <p>{step.desc}</p>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Community Categories */}
-        <section className="hl-section hl-section-alt">
-          <div className="hl-container">
-            <Reveal className="hl-section-head is-center">
-              <span className="hl-section-eyebrow">Topics</span>
-              <h2>Explore communities by interest.</h2>
-              <p>Jump straight into the conversations that matter most to you.</p>
-            </Reveal>
-
-            <div className="hl-categories">
-              {CATEGORIES.map(({ label, query, icon: Icon }) => (
+            <div className="hf-interests">
+              {INTERESTS.map(({ label, q, icon: Icon }) => (
                 <Link
                   key={label}
-                  to={query ? `/feed?q=${encodeURIComponent(query)}` : "/feed"}
-                  className="hl-cat-tile"
+                  to={`/feed?q=${encodeURIComponent(q)}`}
+                  className="hf-interest-card"
                 >
-                  <span className="hl-cat-icon" aria-hidden="true">
-                    <Icon size={16} />
+                  <span className="hf-interest-left">
+                    <span className="hf-interest-icon" aria-hidden="true">
+                      <Icon size={18} />
+                    </span>
+                    <span>{label}</span>
                   </span>
-                  <span>{label}</span>
+                  <ArrowRight size={16} style={{ color: "var(--hf-muted)" }} />
                 </Link>
               ))}
             </div>
           </div>
         </section>
 
-        {/* Final Call to Action */}
-        <section className="hl-cta-band">
-          <div className="hl-cta-glow" aria-hidden="true" />
-          <div className="hl-container hl-cta-inner">
-            <h2>Your next great conversation starts here.</h2>
-            <p>
-              Join Huddle and become part of a community built around ideas,
-              creativity and meaningful connections.
-            </p>
-            <div className="hl-cta-actions">
-              <Link to="/signup" className="hl-btn-primary hl-btn-lg">
-                <span>Get started for free</span>
+        {/* 10 — Quiet Brand Statement */}
+        <section className="hf-statement">
+          <div className="hf-statement-glow" aria-hidden="true" />
+          <div className="hf-wrap hf-statement-inner">
+            <Reveal>
+              <h2>
+                <span>Less noise.</span>
+                <span className="is-dim">More meaning.</span>
+                <span>Real connections.</span>
+              </h2>
+              <p>
+                Huddle is built for people who want to share ideas, discover new
+                perspectives and have conversations that matter.
+              </p>
+            </Reveal>
+          </div>
+        </section>
+
+        {/* 11 — Privacy and Trust */}
+        <section className="hf-section hf-section-elevated">
+          <div className="hf-wrap hf-trust-grid">
+            <Reveal className="hf-sec-head" style={{ marginBottom: 0 }}>
+              <h2>Your space. Your rules.</h2>
+              <p>
+                Built with straightforward account controls and modern authentication
+                — only promising what Huddle actually implements.
+              </p>
+            </Reveal>
+
+            <div className="hf-trust-list">
+              <div className="hf-trust-item">
+                <ShieldCheck size={18} />
+                <strong>Secure authentication</strong>
+                <span>Hashed passwords and HttpOnly session cookies with session versioning.</span>
+              </div>
+              <div className="hf-trust-item">
+                <KeyRound size={18} />
+                <strong>Google Sign-In</strong>
+                <span>One-tap sign-in verified server-side via Google Identity Services.</span>
+              </div>
+              <div className="hf-trust-item">
+                <MailCheck size={18} />
+                <strong>Email password recovery</strong>
+                <span>Single-use hashed reset links expiring after 15 minutes.</span>
+              </div>
+              <div className="hf-trust-item">
+                <Lock size={18} />
+                <strong>Private messaging</strong>
+                <span>Conversations are scoped strictly to participating members.</span>
+              </div>
+              <div className="hf-trust-item">
+                <Download size={18} />
+                <strong>Account data export</strong>
+                <span>Download a full JSON archive of your profile and authored posts.</span>
+              </div>
+              <div className="hf-trust-item">
+                <Trash2 size={18} />
+                <strong>Account deletion controls</strong>
+                <span>Delete your account anytime directly from Settings.</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 12 — Final Conversion Experience */}
+        <section className="hf-closing">
+          <div className="hf-closing-orbit" aria-hidden="true" />
+          <div className="hf-wrap hf-closing-inner">
+            {curated.uniqueAuthors.length > 0 && (
+              <div className="hf-closing-avatars" aria-hidden="true">
+                {curated.uniqueAuthors.map((a) => (
+                  <Avatar key={a.username} name={a.username} size={42} src={a.avatarUrl} />
+                ))}
+              </div>
+            )}
+            <h2>
+              Good things happen
+              <br />
+              when people Huddle.
+            </h2>
+            <p>Your ideas deserve a place. Your people are waiting.</p>
+            <div className="hf-hero-ctas" style={{ justifyContent: "center" }}>
+              <Link to="/signup" className="hf-btn-primary hf-btn-lg">
+                <span>Join Huddle</span>
                 <ArrowRight size={17} />
               </Link>
-              <Link to="/feed" className="hl-btn-secondary hl-btn-lg">
-                Explore Huddle
+              <Link to="/feed" className="hf-btn-outline">
+                Explore the community
               </Link>
             </div>
           </div>
         </section>
       </main>
 
-      {/* Professional Footer */}
-      <footer className="hl-footer">
-        <div className="hl-container">
-          <div className="hl-footer-grid">
-            <div className="hl-footer-brand">
-              <Brand to="/" />
-              <p>A place for ideas, conversations and connections.</p>
+      {/* 13 — Editorial Footer */}
+      <footer className="hf-footer">
+        <div className="hf-wrap">
+          <div className="hf-footer-top">
+            <div className="hf-footer-brand">
+              <div className="hf-footer-wordmark">
+                Huddle<span>.</span>
+              </div>
+              <p>The internet, made human. A calm space for ideas, creativity and real conversations.</p>
             </div>
 
-            <div className="hl-footer-col">
+            <div className="hf-footer-col">
               <h4>Platform</h4>
               <ul>
-                <li><a href="#top">Home</a></li>
+                <li><a href="#discover">Discover</a></li>
+                <li><a href="#experience">Experience</a></li>
                 <li><Link to="/explore">Explore</Link></li>
-                <li><Link to="/feed">Community</Link></li>
-                <li><a href="#features">Features</a></li>
               </ul>
             </div>
 
-            <div className="hl-footer-col">
+            <div className="hf-footer-col">
+              <h4>Community</h4>
+              <ul>
+                <li><a href="#community">Showcase</a></li>
+                <li><Link to="/feed">Public feed</Link></li>
+                <li><Link to="/settings">Privacy &amp; Settings</Link></li>
+              </ul>
+            </div>
+
+            <div className="hf-footer-col">
               <h4>Account</h4>
               <ul>
-                <li><Link to="/login">Log in</Link></li>
-                <li><Link to="/signup">Create account</Link></li>
+                <li><Link to="/login">Sign in</Link></li>
+                <li><Link to="/signup">Join Huddle</Link></li>
                 <li><Link to="/forgot-password">Forgot password</Link></li>
-              </ul>
-            </div>
-
-            <div className="hl-footer-col">
-              <h4>Resources</h4>
-              <ul>
-                <li><Link to="/settings">Help &amp; Settings</Link></li>
-                <li><Link to="/settings">Privacy policy</Link></li>
-                <li><Link to="/settings">Terms of service</Link></li>
               </ul>
             </div>
           </div>
 
-          <div className="hl-footer-bottom">
+          <div className="hf-footer-bottom">
             <span>© {new Date().getFullYear()} Huddle. All rights reserved.</span>
-            <button
-              type="button"
-              className="hl-icon-btn"
-              onClick={toggleTheme}
-              aria-label={
-                theme === "dark" ? "Switch to light theme" : "Switch to dark theme"
-              }
-            >
-              {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
-            </button>
+            <div className="hf-footer-controls">
+              <button
+                type="button"
+                className="hf-icon-btn"
+                onClick={toggleTheme}
+                aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+              >
+                {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
+              </button>
+              <button
+                type="button"
+                className="hf-top-btn"
+                onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+              >
+                <ArrowUp size={14} />
+                <span>Back to top</span>
+              </button>
+            </div>
           </div>
         </div>
       </footer>
