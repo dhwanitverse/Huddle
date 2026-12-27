@@ -1781,70 +1781,129 @@
   transform: scale(1.1);
 }
 
-/* The Interest Atlas (Visual Photography Tiles) */
-.hf-atlas-grid {
+/* The Interest Atlas — Editorial Studio Folio Gallery */
+.hf-folio-grid {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 14px;
+  column-gap: clamp(16px, 2.2vw, 28px);
+  row-gap: clamp(28px, 4vw, 52px);
+  align-items: start;
 }
 
-.hf-atlas-tile {
-  position: relative;
-  min-height: 220px;
-  border-radius: 18px;
-  overflow: hidden;
-  border: 1px solid var(--hf-border);
+.hf-folio-item {
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
-  padding: 20px;
-  color: #ffffff;
-  grid-column: span 4;
+  gap: 10px;
+  color: var(--hf-text);
+  text-decoration: none;
+  grid-column: span 3;
 }
 
-.hf-atlas-tile.is-featured {
-  grid-column: span 6;
-  min-height: 270px;
+.hf-folio-frame {
+  width: 100%;
+  overflow: hidden;
+  background: var(--hf-secondary);
+  border-radius: 2px;
 }
 
-.hf-atlas-tile img {
-  position: absolute;
-  inset: 0;
+.hf-folio-frame img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.hf-atlas-tile:hover img {
-  transform: scale(1.06);
-}
-
-.hf-atlas-scrim {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(5, 6, 8, 0.12) 0%, rgba(5, 6, 8, 0.84) 100%);
-}
-
-.hf-atlas-copy {
-  position: relative;
-  z-index: 2;
-}
-
-.hf-atlas-copy strong {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 1.1rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
-
-.hf-atlas-copy span {
   display: block;
-  margin-top: 4px;
-  font-size: 0.82rem;
-  color: rgba(255, 255, 255, 0.8);
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+}
+
+.hf-folio-item:hover .hf-folio-frame img {
+  transform: scale(1.045);
+}
+
+.hf-folio-caption strong {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--hf-text);
+  margin-bottom: 4px;
+  transition: color 0.18s ease;
+}
+
+.hf-folio-item:hover .hf-folio-caption strong {
+  color: var(--hf-highlight);
+}
+
+.hf-folio-caption span {
+  display: block;
+  font-size: 0.78rem;
+  line-height: 1.48;
+  color: var(--hf-muted);
+  max-width: 240px;
+}
+
+/* Staggered museum-wall offsets & aspect ratios */
+.hf-fi-1 { grid-column: 1 / span 3; margin-top: 28px; }
+.hf-fi-1 .hf-folio-frame { aspect-ratio: 3 / 4; }
+
+.hf-fi-2 { grid-column: 4 / span 3; margin-top: 108px; }
+.hf-fi-2 .hf-folio-frame { aspect-ratio: 3 / 4; }
+
+.hf-fi-3 { grid-column: 7 / span 3; margin-top: 148px; }
+.hf-fi-3 .hf-folio-frame { aspect-ratio: 4 / 3; }
+
+.hf-fi-4 { grid-column: 10 / span 3; margin-top: 0; }
+.hf-fi-4 .hf-folio-frame { aspect-ratio: 4 / 3; }
+
+.hf-fi-5 { grid-column: 1 / span 3; margin-top: 16px; }
+.hf-fi-5 .hf-folio-frame { aspect-ratio: 4 / 3; }
+
+.hf-fi-6 { grid-column: 4 / span 3; margin-top: 56px; }
+.hf-fi-6 .hf-folio-frame { aspect-ratio: 3 / 4; }
+
+.hf-fi-7 { grid-column: 7 / span 3; margin-top: 10px; }
+.hf-fi-7 .hf-folio-frame { aspect-ratio: 3 / 4; }
+
+.hf-fi-8 { grid-column: 10 / span 3; margin-top: 72px; }
+.hf-fi-8 .hf-folio-frame { aspect-ratio: 4 / 3; }
+
+.hf-fi-9 { grid-column: 5 / span 4; margin-top: 12px; }
+.hf-fi-9 .hf-folio-frame { aspect-ratio: 16 / 10; }
+
+@media (max-width: 1024px) {
+  .hf-folio-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 32px;
+  }
+  .hf-folio-item,
+  .hf-fi-1, .hf-fi-2, .hf-fi-3, .hf-fi-4,
+  .hf-fi-5, .hf-fi-6, .hf-fi-7, .hf-fi-8, .hf-fi-9 {
+    grid-column: span 1;
+    margin-top: 0;
+  }
+  .hf-fi-2, .hf-fi-4, .hf-fi-6, .hf-fi-8 {
+    margin-top: 34px;
+  }
+  .hf-fi-9 {
+    grid-column: 1 / -1;
+    max-width: 480px;
+    margin: 0 auto;
+    width: 100%;
+  }
+}
+
+@media (max-width: 640px) {
+  .hf-folio-grid {
+    grid-template-columns: 1fr;
+    row-gap: 28px;
+  }
+  .hf-fi-2, .hf-fi-4, .hf-fi-6, .hf-fi-8 {
+    margin-top: 0;
+  }
+  .hf-fi-9 {
+    max-width: none;
+  }
+  .hf-folio-caption span {
+    max-width: none;
+  }
 }
 
 /* Manifesto Orbital Rings */

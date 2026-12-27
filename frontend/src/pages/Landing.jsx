@@ -1004,20 +1004,18 @@ export default function Landing() {
               <p>Jump straight into the conversations that match what you love.</p>
             </Reveal>
 
-            <div className="hf-atlas-grid">
-              {INTEREST_ATLAS.map((item) => (
+            <div className="hf-folio-grid">
+              {INTEREST_ATLAS.map((item, idx) => (
                 <Link
                   key={item.label}
                   to={`/feed?q=${encodeURIComponent(item.q)}`}
-                  className={`hf-atlas-tile ${item.featured ? "is-featured" : ""}`}
+                  className={`hf-folio-item hf-fi-${idx + 1}`}
                 >
-                  <img src={item.img} alt={item.label} loading="lazy" />
-                  <div className="hf-atlas-scrim" aria-hidden="true" />
-                  <div className="hf-atlas-copy">
-                    <strong>
-                      <span>{item.label}</span>
-                      <ArrowRight size={17} />
-                    </strong>
+                  <div className="hf-folio-frame">
+                    <img src={item.img} alt={item.label} loading="lazy" />
+                  </div>
+                  <div className="hf-folio-caption">
+                    <strong>{item.label}</strong>
                     <span>{item.desc}</span>
                   </div>
                 </Link>
