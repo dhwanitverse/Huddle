@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
-import { useSession } from "../context/Session";
 import "../styles/infinity-hero.css";
 
 const ROLES = [
@@ -27,7 +26,6 @@ const ORBIT_IMAGES = [
 ];
 
 export default function InfinityHero() {
-  const { theme, toggleTheme } = useSession();
   const [roleIdx, setRoleIdx] = useState(0);
   const heroRef = useRef(null);
 
@@ -100,24 +98,6 @@ export default function InfinityHero() {
             Explore Feed
           </Link>
         </div>
-      </div>
-
-      {/* Bottom-Left Theme Toggle Pill */}
-      <div className="hi-corner-theme" role="group" aria-label="Theme switch">
-        <button
-          type="button"
-          className={theme === "dark" ? "is-active" : ""}
-          onClick={() => theme !== "dark" && toggleTheme()}
-        >
-          Dark
-        </button>
-        <button
-          type="button"
-          className={theme === "light" ? "is-active" : ""}
-          onClick={() => theme !== "light" && toggleTheme()}
-        >
-          Light
-        </button>
       </div>
 
       {/* Bottom-Right Scroll Indicator */}
