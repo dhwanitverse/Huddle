@@ -248,6 +248,7 @@ export default function Landing() {
   const { user, ready, theme, toggleTheme } = useSession();
 
   const [scrolled, setScrolled] = useState(false);
+  const [showTop, setShowTop] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [stats, setStats] = useState(null);
   const [posts, setPosts] = useState([]);
@@ -262,7 +263,10 @@ export default function Landing() {
   const stepRefs = useRef([]);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 36);
+    const onScroll = () => {
+      setScrolled(window.scrollY > 36);
+      setShowTop(window.scrollY > 420);
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -926,6 +930,15 @@ export default function Landing() {
           </div>
         </div>
       </footer>
+
+      <button
+        type="button"
+        className={`hf-floating-top ${showTop ? "is-visible" : ""}`}
+        onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+        aria-label="Scroll back to top"
+      >
+        <ArrowUp size={18} />
+      </button>
     </div>
   );
 }
