@@ -1,4 +1,4 @@
-/* Huddle — The Architectural Header (scoped .hah-*) */
+/* Huddle — Minimal Studio Navbar (scoped .hah-*) */
 
 .hah-skip {
   position: fixed;
@@ -10,7 +10,7 @@
   color: #ffffff;
   font-size: 0.85rem;
   font-weight: 600;
-  border-radius: 4px;
+  border-radius: 6px;
   transition: top 0.16s ease;
 }
 
@@ -19,15 +19,12 @@
 }
 
 .hah-header {
-  --hah-bg: #f7f7f5;
-  --hah-text: #111217;
-  --hah-secondary: #626773;
-  --hah-muted: #787d89;
-  --hah-divider: #d5d6d9;
+  --hah-bg: #f8f9fc;
+  --hah-text: #101217;
+  --hah-muted: #5a606d;
+  --hah-border: rgba(16, 18, 23, 0.08);
+  --hah-cta-border: rgba(16, 18, 23, 0.34);
   --hah-accent: #3454f5;
-  --hah-cta-bg: #111217;
-  --hah-cta-bg-hover: #3454f5;
-  --hah-cta-text: #f7f7f5;
 
   position: fixed;
   top: 0;
@@ -37,283 +34,136 @@
   width: 100%;
   background: var(--hah-bg);
   color: var(--hah-text);
-  border-bottom: 1px solid var(--hah-divider);
-  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+  border-bottom: 1px solid transparent;
+  transition: background-color 0.22s ease, border-color 0.22s ease;
 }
 
 [data-theme="dark"] .hah-header {
-  --hah-bg: #090a0c;
-  --hah-text: #f8f8fa;
-  --hah-secondary: #a3a6af;
-  --hah-muted: #737782;
-  --hah-divider: #2c2e35;
+  --hah-bg: #08090b;
+  --hah-text: #f5f7fa;
+  --hah-muted: #b4b9c4;
+  --hah-border: rgba(255, 255, 255, 0.08);
+  --hah-cta-border: rgba(255, 255, 255, 0.32);
   --hah-accent: #4965ff;
-  --hah-cta-bg: #4965ff;
-  --hah-cta-bg-hover: #3652f0;
-  --hah-cta-text: #ffffff;
 }
 
-.hah-main {
+.hah-header.is-scrolled {
+  border-bottom-color: var(--hah-border);
+}
+
+.hah-row {
   width: 100%;
-  height: 78px;
-  padding: 0 clamp(20px, 4.5vw, 68px);
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  height: 76px;
+  padding: 0 clamp(20px, 3.8vw, 52px);
+  display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 24px;
-  transition: height 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: height 0.24s ease;
 }
 
-.hah-header.is-scrolled .hah-main {
-  height: 62px;
-}
-
-/* Left — Wordmark + Vertical Divider + Statement */
-.hah-brand-group {
-  justify-self: start;
-  display: inline-flex;
-  align-items: center;
-  gap: 16px;
-  min-width: 0;
+.hah-header.is-scrolled .hah-row {
+  height: 64px;
 }
 
 .hah-wordmark {
-  font-size: clamp(1.65rem, 2vw, 2rem);
+  font-size: 0.96rem;
   font-weight: 800;
-  letter-spacing: -0.055em;
-  line-height: 1;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
   color: var(--hah-text);
   text-decoration: none;
-  text-transform: lowercase;
-  transition: font-size 0.25s ease, opacity 0.16s ease;
-}
-
-.hah-header.is-scrolled .hah-wordmark {
-  font-size: 1.55rem;
+  white-space: nowrap;
+  transition: opacity 0.16s ease;
 }
 
 .hah-wordmark:hover {
-  opacity: 0.84;
+  opacity: 0.8;
 }
 
 .hah-wordmark span {
   color: var(--hah-accent);
 }
 
-.hah-brand-rule {
-  width: 1px;
-  height: 24px;
-  background: var(--hah-divider);
+.hah-right {
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 2.2vw, 30px);
 }
 
-.hah-brand-note {
-  font-size: 0.625rem;
-  font-weight: 600;
-  line-height: 1.25;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--hah-muted);
-}
-
-/* Center — Editorial Numbered Links */
 .hah-nav {
   display: flex;
-  align-items: stretch;
-  gap: clamp(24px, 3vw, 44px);
-  height: 100%;
+  align-items: center;
+  gap: clamp(18px, 2.2vw, 32px);
 }
 
 .hah-link {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 100%;
   font-size: 0.9rem;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  color: var(--hah-secondary);
-  text-decoration: none;
-  transition: color 0.16s ease;
-}
-
-.hah-link-num {
-  font-size: 0.625rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
+  font-weight: 450;
   color: var(--hah-muted);
-  font-variant-numeric: tabular-nums;
-  transform: translateY(-4px);
+  text-decoration: none;
+  white-space: nowrap;
   transition: color 0.16s ease;
 }
 
-.hah-link-label {
-  display: inline-block;
-  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.hah-link::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -1px;
-  height: 2px;
-  background: var(--hah-accent);
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.hah-link:hover {
-  color: var(--hah-text);
-}
-
-.hah-link:hover .hah-link-label {
-  transform: translateY(-2px);
-}
-
-.hah-link:hover .hah-link-num,
-.hah-link.is-active .hah-link-num {
-  color: var(--hah-accent);
-}
-
+.hah-link:hover,
 .hah-link.is-active {
   color: var(--hah-text);
-  font-weight: 600;
-}
-
-.hah-link.is-active::after {
-  transform: scaleX(1);
-}
-
-/* Right — Account Actions */
-.hah-actions {
-  justify-self: end;
-  display: inline-flex;
-  align-items: center;
-  gap: 20px;
 }
 
 .hah-theme-btn {
   width: 34px;
   height: 34px;
-  padding: 0;
   border: none;
   background: transparent;
-  color: var(--hah-secondary);
+  color: var(--hah-muted);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: color 0.16s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  padding: 0;
+  transition: color 0.16s ease, transform 0.2s ease;
 }
 
 .hah-theme-btn:hover {
   color: var(--hah-text);
-  transform: rotate(18deg);
+  transform: rotate(16deg);
 }
 
-.hah-signin {
-  position: relative;
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: var(--hah-text);
-  text-decoration: none;
-  padding: 4px 0;
-}
-
-.hah-signin::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 1px;
-  background: currentColor;
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform 0.2s ease;
-}
-
-.hah-signin:hover::after {
-  transform: scaleX(1);
-}
-
-.hah-join {
+.hah-cta {
   height: 40px;
-  padding: 0 18px;
-  border-radius: 6px;
-  background: var(--hah-cta-bg);
-  color: var(--hah-cta-text);
-  font-size: 0.86rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  padding: 0 22px;
+  border-radius: 999px;
+  border: 1px solid var(--hah-cta-border);
+  background: transparent;
+  color: var(--hah-text);
+  font-size: 0.88rem;
+  font-weight: 500;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   text-decoration: none;
-  transition: background-color 0.18s ease, transform 0.14s ease;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
-.hah-join:hover {
-  background: var(--hah-cta-bg-hover);
+.hah-cta:hover {
+  background: var(--hah-text);
+  border-color: var(--hah-text);
+  color: var(--hah-bg);
 }
 
-.hah-join:active {
-  transform: scale(0.98);
-}
-
-.hah-join-arrow {
-  display: inline-flex;
-  transition: transform 0.18s ease;
-}
-
-.hah-join:hover .hah-join-arrow {
-  transform: translate(2px, -2px);
-}
-
-/* Optional Collapsible Subheader Strip */
-.hah-substrip {
-  height: 30px;
-  padding: 0 clamp(20px, 4.5vw, 68px);
-  border-top: 1px solid var(--hah-divider);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 0.64rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--hah-muted);
-  overflow: hidden;
-  transition: height 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.2s ease,
-    border-color 0.2s ease;
-}
-
-.hah-header.is-scrolled .hah-substrip {
-  height: 0;
-  opacity: 0;
-  border-top-color: transparent;
-}
-
-/* Two-line Mobile Menu Trigger */
 .hah-menu-trigger {
   display: none;
-  align-items: center;
-  gap: 10px;
+  width: 40px;
+  height: 40px;
+  padding: 0;
   border: none;
   background: transparent;
   color: var(--hah-text);
-  font-family: inherit;
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
-  padding: 8px 0;
-  min-height: 44px;
 }
 
 .hah-lines {
@@ -329,7 +179,7 @@
   right: 0;
   height: 1.5px;
   background: currentColor;
-  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), top 0.24s ease;
+  transition: transform 0.22s ease, top 0.22s ease;
 }
 
 .hah-lines span:first-child { top: 2px; }
@@ -345,43 +195,36 @@
   transform: rotate(-45deg);
 }
 
-/* Focus */
 .hah-header :is(a, button):focus-visible {
   outline: 2px solid var(--hah-accent);
   outline-offset: 3px;
 }
 
-/* Full-Screen Editorial Mobile Overlay */
+/* Mobile Full-Screen Overlay */
 .hah-overlay {
   position: fixed;
   inset: 0;
   z-index: 85;
   padding: 104px clamp(20px, 6vw, 40px) 36px;
-  background: var(--hah-bg, #090a0c);
-  color: var(--hah-text, #f8f8fa);
+  background: #08090b;
+  color: #f5f7fa;
   display: none;
   flex-direction: column;
   justify-content: space-between;
-  overflow-y: auto;
-}
-
-[data-theme="dark"] .hah-overlay {
-  background: #090a0c;
-  color: #f8f8fa;
 }
 
 :root:not([data-theme="dark"]) .hah-overlay {
-  background: #f7f7f5;
-  color: #111217;
+  background: #f8f9fc;
+  color: #101217;
 }
 
 .hah-overlay.is-open {
   display: flex;
-  animation: hahReveal 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: hahFadeIn 0.24s ease both;
 }
 
-@keyframes hahReveal {
-  from { opacity: 0; transform: translateY(-8px); }
+@keyframes hahFadeIn {
+  from { opacity: 0; transform: translateY(-6px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
@@ -392,45 +235,19 @@
 
 .hah-overlay-item {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
-  padding: 20px 0;
-  border-bottom: 1px solid var(--hah-divider, #2c2e35);
+  padding: 18px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   color: inherit;
   text-decoration: none;
-  transition: color 0.16s ease, transform 0.18s ease;
+  font-size: clamp(1.9rem, 8vw, 2.7rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
 }
 
 :root:not([data-theme="dark"]) .hah-overlay-item {
-  border-bottom-color: #d5d6d9;
-}
-
-.hah-overlay-item:hover {
-  color: #4965ff;
-  transform: translateX(6px);
-}
-
-.hah-overlay-item small {
-  display: block;
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  color: #4965ff;
-  margin-bottom: 6px;
-}
-
-.hah-overlay-item span {
-  font-size: clamp(2.1rem, 9vw, 3rem);
-  font-weight: 700;
-  letter-spacing: -0.04em;
-  line-height: 1;
-}
-
-.hah-overlay-foot {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding-top: 24px;
+  border-bottom-color: rgba(16, 18, 23, 0.1);
 }
 
 .hah-overlay-actions {
@@ -439,28 +256,10 @@
   gap: 10px;
 }
 
-.hah-overlay-signin {
-  height: 46px;
-  border-radius: 6px;
-  border: 1px solid #2c2e35;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: inherit;
-  text-decoration: none;
-}
-
-:root:not([data-theme="dark"]) .hah-overlay-signin {
-  border-color: #d5d6d9;
-}
-
+.hah-overlay-signin,
 .hah-overlay-join {
   height: 46px;
-  border-radius: 6px;
-  background: #4965ff;
-  color: #ffffff;
+  border-radius: 999px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -470,55 +269,44 @@
   text-decoration: none;
 }
 
-/* Section offset so fixed architectural header never hides headings */
+.hah-overlay-signin {
+  border: 1px solid currentColor;
+  color: inherit;
+  opacity: 0.85;
+}
+
+.hah-overlay-join {
+  background: #4965ff;
+  color: #ffffff;
+}
+
 #community,
 #experience,
 #discover {
-  scroll-margin-top: 102px;
-}
-
-/* Responsive */
-@media (max-width: 1120px) {
-  .hah-brand-rule,
-  .hah-brand-note {
-    display: none;
-  }
+  scroll-margin-top: 84px;
 }
 
 @media (max-width: 860px) {
-  .hah-main {
-    grid-template-columns: auto auto;
+  .hah-row {
     height: 64px;
   }
   .hah-nav,
-  .hah-signin,
-  .hah-join,
-  .hah-substrip {
+  .hah-cta {
     display: none;
   }
   .hah-menu-trigger {
     display: inline-flex;
   }
-  .hah-actions {
-    gap: 14px;
-  }
-}
-
-@media (max-width: 420px) {
-  .hah-menu-label {
-    display: none;
+  .hah-right {
+    gap: 10px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .hah-header,
-  .hah-main,
-  .hah-substrip,
-  .hah-link::after,
-  .hah-link-label,
+  .hah-row,
+  .hah-cta,
   .hah-theme-btn,
-  .hah-join,
-  .hah-join-arrow,
   .hah-overlay.is-open {
     transition: none;
     animation: none;
