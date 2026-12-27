@@ -246,8 +246,8 @@ test("demo seed is repeatable and cleanup preserves existing records",async()=>{
   const before=[await User.countDocuments(),await Post.countDocuments()];
   await run(process.execPath,["scripts/seed.js"],{env});
   await run(process.execPath,["scripts/seed.js"],{env});
-  assert.equal(await User.countDocuments({isDemo:true}),18);
-  assert.equal(await Post.countDocuments({isDemo:true}),45);
+  assert.equal(await User.countDocuments({isDemo:true}),40);
+  assert.equal(await Post.countDocuments({isDemo:true}),150);
   await run(process.execPath,["scripts/seed.js","--clear-demo"],{env});
   assert.deepEqual([await User.countDocuments(),await Post.countDocuments()],before);
   await assert.rejects(run(process.execPath,["scripts/seed.js"],{env:{...env,NODE_ENV:"production"}}));
