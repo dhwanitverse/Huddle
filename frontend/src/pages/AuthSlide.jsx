@@ -330,13 +330,13 @@ export default function AuthSlide() {
           aria-label={isSignup ? "Creative community workspace" : "Designer working in a sunlit studio"}
         >
           <img
-            src="/auth-login.jpg"
+            src="/huddle-portrait.jpg"
             alt=""
             aria-hidden="true"
             className={`auth-photo-layer ${isSignup ? "" : "is-active"}`}
           />
           <img
-            src="/auth-signup.jpg"
+            src="/auth-signup-people.jpg"
             alt=""
             aria-hidden="true"
             className={`auth-photo-layer ${isSignup ? "is-active" : ""}`}
