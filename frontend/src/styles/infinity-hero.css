@@ -11,7 +11,7 @@
 
   position: relative;
   min-height: 100svh;
-  padding: 108px clamp(18px, 4vw, 56px) 0;
+  padding: 118px clamp(18px, 4vw, 56px) 0;
   background: var(--hi-bg);
   color: var(--hi-text);
   overflow: hidden;
@@ -40,9 +40,9 @@
 
 .hi-mega-left {
   margin: 0;
-  font-size: clamp(3.6rem, 11.5vw, 10.6rem);
+  font-size: clamp(3.2rem, 9.6vw, 8.8rem);
   font-weight: 700;
-  line-height: 0.88;
+  line-height: 0.94;
   letter-spacing: -0.055em;
   color: var(--hi-text);
   animation: hiSlideIn 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -174,9 +174,9 @@
   margin: 0;
   margin-left: auto;
   text-align: right;
-  font-size: clamp(3.4rem, 11vw, 10.2rem);
+  font-size: clamp(3.2rem, 9.4vw, 8.6rem);
   font-weight: 700;
-  line-height: 0.88;
+  line-height: 0.94;
   letter-spacing: -0.055em;
   color: var(--hi-text);
   animation: hiSlideIn 0.78s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
