@@ -130,23 +130,20 @@ export function buildWelcomeEmail({ username, displayName, clientUrl }) {
               </td>
             </tr>
 
-            <!-- Pure HTML/Table Community Constellation Hero Illustration -->
+            <!-- Editorial Hero Banner -->
             <tr>
               <td style="padding:0 20px;">
-                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" role="img" aria-label="Huddle community connection illustration" style="background-color:#0A0C10;border-radius:16px;overflow:hidden;">
+                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" aria-label="Welcome to Huddle banner" style="background-color:#0A0C10;background-image:radial-gradient(circle at 88% 12%,rgba(69,99,255,0.34) 0%,rgba(10,12,16,0) 58%);border-radius:16px;overflow:hidden;">
                   <tr>
-                    <td align="center" style="padding:36px 24px 34px;">
-                      <table role="presentation" align="center" cellspacing="0" cellpadding="0" border="0" style="margin:0 auto 18px;">
-                        <tr>
-                          <td width="40" height="40" align="center" valign="middle" style="width:40px;height:40px;border-radius:999px;background-color:#1E293B;border:2px solid #0A0C10;color:#E2E8F0;font-size:13px;font-weight:700;">ML</td>
-                          <td width="10" style="width:10px;border-top:2px solid #334155;">&nbsp;</td>
-                          <td width="52" height="52" align="center" valign="middle" style="width:52px;height:52px;border-radius:999px;background-color:#3454F5;border:3px solid #607BFF;color:#FFFFFF;font-size:18px;font-weight:800;">H.</td>
-                          <td width="10" style="width:10px;border-top:2px solid #334155;">&nbsp;</td>
-                          <td width="40" height="40" align="center" valign="middle" style="width:40px;height:40px;border-radius:999px;background-color:#1E3A8A;border:2px solid #0A0C10;color:#DBEAFE;font-size:13px;font-weight:700;">AR</td>
-                        </tr>
-                      </table>
-                      <p style="margin:0;font-size:11.5px;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;color:#93A4FF;">
+                    <td style="padding:40px 32px 36px;text-align:left;">
+                      <p style="margin:0 0 12px;font-size:11px;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;color:#93A4FF;">
                         Your people &middot; Your space
+                      </p>
+                      <p style="margin:0 0 14px;font-size:40px;font-weight:800;line-height:1.02;letter-spacing:-0.04em;color:#FFFFFF;">
+                        You&apos;re in<span style="color:#4563FF;">.</span>
+                      </p>
+                      <p style="margin:0;font-size:13px;font-weight:500;color:#A1A7B5;">
+                        @${safeUsername} &middot; Huddle Member
                       </p>
                     </td>
                   </tr>
