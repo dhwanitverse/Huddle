@@ -8,8 +8,8 @@ export default function InfinityHero({ stats }) {
       {/* Left — Full-bleed Editorial Portrait */}
       <div className="hi-photo-col">
         <img
-          src="/huddle-portrait.jpg"
-          alt="Creative designer sketching inside a sunlit studio"
+          src="/hero-nothing.jpg"
+          alt="Minimalist editorial portrait holding a frosted-white smartphone"
           loading="eager"
         />
         <div className="hi-photo-scrim" aria-hidden="true" />
