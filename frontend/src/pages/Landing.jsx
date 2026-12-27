@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Link, Navigate } from "react-router-dom";
+import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import {
   ArrowRight,
   ArrowUp,
@@ -21,59 +21,12 @@ import {
   Download,
   Trash2,
   KeyRound,
-  Cpu,
-  Sparkles,
-  Palette,
-  Camera,
-  Gamepad2,
-  Code2,
-  GraduationCap,
-  Coffee,
-  Lightbulb,
+  Play,
 } from "lucide-react";
 import { Brand, Avatar } from "../components/Identity";
 import { api, ago, imageSrc } from "../services/api";
 import { useSession } from "../context/Session";
 import "../styles/flagship.css";
-
-const INTERESTS = [
-  { label: "Artificial Intelligence", q: "AI", icon: Sparkles },
-  { label: "Technology", q: "Technology", icon: Cpu },
-  { label: "Web Development", q: "Web", icon: Code2 },
-  { label: "Design", q: "Design", icon: Palette },
-  { label: "Photography", q: "Photography", icon: Camera },
-  { label: "Gaming", q: "Gaming", icon: Gamepad2 },
-  { label: "Education", q: "Education", icon: GraduationCap },
-  { label: "Lifestyle", q: "Lifestyle", icon: Coffee },
-  { label: "Creativity", q: "Creative", icon: Lightbulb },
-];
-
-const STORY_SCENES = [
-  {
-    id: "express",
-    num: "SCENE 01 — EXPRESS",
-    title: "Your thoughts deserve more than a character limit.",
-    desc: "Rich post composer with image, video and PDF slide publishing plus emoji interactions.",
-  },
-  {
-    id: "discover",
-    num: "SCENE 02 — DISCOVER",
-    title: "Find something worth your attention.",
-    desc: "Move effortlessly through community discussions, interest-based content and creator discovery.",
-  },
-  {
-    id: "connect",
-    num: "SCENE 03 — CONNECT",
-    title: "Turn conversations into connections.",
-    desc: "Private direct messaging with focused conversation previews inside a calm two-pane workspace.",
-  },
-  {
-    id: "belong",
-    num: "SCENE 04 — BELONG",
-    title: "Make the internet feel a little more like you.",
-    desc: "Personalized profile with a cropped 3:1 cover banner, avatar, biography, posts and saved bookmarks.",
-  },
-];
 
 const HERO_GALLERY_IMAGES = [
   "/hero-staircase.jpg",
@@ -88,9 +41,167 @@ const HERO_GALLERY_IMAGES = [
   "/auth-signup-people.jpg",
 ];
 
+const DISCOVERY_TABS = [
+  { key: "For You", label: "For You" },
+  { key: "Technology", label: "Technology" },
+  { key: "AI", label: "AI" },
+  { key: "Design", label: "Design" },
+  { key: "Photography", label: "Photography" },
+  { key: "Web", label: "Development" },
+];
+
+const STORY_SCENES = [
+  {
+    id: "express",
+    num: "01 — EXPRESS",
+    title: "Make your perspective visible.",
+    desc: "Rich composer supporting text, photos, MP4/WebM video and multi-page PDF slide decks.",
+  },
+  {
+    id: "discover",
+    num: "02 — DISCOVER",
+    title: "Find something worth your attention.",
+    desc: "Curated topics, hashtags and real conversations across the Huddle community.",
+  },
+  {
+    id: "connect",
+    num: "03 — CONNECT",
+    title: "Good conversations change everything.",
+    desc: "Two-pane direct messaging interface built for focused, private member chats.",
+  },
+  {
+    id: "belong",
+    num: "04 — BELONG",
+    title: "A little corner of the internet that feels like you.",
+    desc: "Personalized profile with a cropped 3:1 cover banner, avatar, bio and organized tabs.",
+  },
+];
+
+const INTEREST_ATLAS = [
+  {
+    label: "Artificial Intelligence",
+    q: "AI",
+    desc: "Models, prompts and thoughtful debates on what comes next.",
+    img: "/hero-glass.jpg",
+    featured: true,
+  },
+  {
+    label: "Photography",
+    q: "Photography",
+    desc: "Light, framing, monochrome studies and everyday captures.",
+    img: "/hero-flower.jpg",
+    featured: true,
+  },
+  {
+    label: "Design",
+    q: "Design",
+    desc: "Typography, editorial systems and visual craft.",
+    img: "/hero-staircase.jpg",
+  },
+  {
+    label: "Technology",
+    q: "Technology",
+    desc: "Tools, hardware and ideas shaping the modern web.",
+    img: "/auth-login.jpg",
+  },
+  {
+    label: "Web Development",
+    q: "Web",
+    desc: "React, Node, APIs and lessons from shipping real apps.",
+    img: "/auth-signup-people.jpg",
+  },
+  {
+    label: "Lifestyle",
+    q: "Lifestyle",
+    desc: "Calm spaces, creative routines and favorite rituals.",
+    img: "/hero-cafe.jpg",
+  },
+  {
+    label: "Creativity",
+    q: "Creative",
+    desc: "Sketchbooks, ceramics, writing and side projects.",
+    img: "/hero-ceramics.jpg",
+  },
+  {
+    label: "Education",
+    q: "Education",
+    desc: "Shared notes, PDF slide decks and open learning.",
+    img: "/huddle-portrait.jpg",
+  },
+  {
+    label: "Gaming",
+    q: "Gaming",
+    desc: "Worlds, mechanics and late-night community threads.",
+    img: "/auth-signup.jpg",
+  },
+];
+
+const OWNERSHIP_ITEMS = [
+  {
+    id: "auth",
+    label: "Authentication",
+    icon: ShieldCheck,
+    title: "Session-backed authentication",
+    desc: "Passwords are hashed with bcrypt, and logins issue HttpOnly JWT cookies with session versioning so password changes immediately revoke older sessions.",
+    badge: "Implemented in auth.js",
+    summary: "POST /api/auth/login · 7-day HttpOnly cookie",
+  },
+  {
+    id: "google",
+    label: "Google Sign-In",
+    icon: KeyRound,
+    title: "Verified Google Sign-In",
+    desc: "Sign in or create an account with Google Identity Services. Tokens are verified server-side and automatically link to matching email accounts.",
+    badge: "Google Identity Services",
+    summary: "POST /api/auth/google · Server-verified ID token",
+  },
+  {
+    id: "recovery",
+    label: "Password Recovery",
+    icon: MailCheck,
+    title: "15-minute email reset links",
+    desc: "Forgotten passwords generate a cryptographically random token stored only as a SHA-256 hash. Links expire in 15 minutes and work only once.",
+    badge: "Brevo Email API",
+    summary: "POST /api/auth/forgot-password · Single-use token",
+  },
+  {
+    id: "chat",
+    label: "Private Messaging",
+    icon: Lock,
+    title: "Scoped member conversations",
+    desc: "Direct messages are only returned to the two participating accounts. Unauthenticated requests and third-party observers never see your chats.",
+    badge: "Server-enforced access",
+    summary: "GET / POST /api/chat/:username · Auth required",
+  },
+  {
+    id: "export",
+    label: "Account Data Export",
+    icon: Download,
+    title: "Full paginated archive download",
+    desc: "Download a JSON export from Settings containing your public profile and every page of your authored posts whenever you want a local copy.",
+    badge: "Available in Settings",
+    summary: "Profile metadata + complete paginated post history",
+  },
+  {
+    id: "delete",
+    label: "Account Deletion",
+    icon: Trash2,
+    title: "Direct account removal",
+    desc: "You can permanently delete your account from Settings. Confirmation clears your session and removes your profile from public endpoints.",
+    badge: "Available in Settings",
+    summary: "DELETE /api/users/me · Demonstration only here",
+  },
+];
+
 const MINI_SLIDES = [
-  { title: "Q1 Design Notes", sub: "Slide 1 of 2 · Swipe preview" },
-  { title: "Key Takeaways", sub: "Slide 2 of 2 · Built for PDFs" },
+  { title: "Q1 Architecture Notes", sub: "Page 1 of 2 · Embedded slide preview" },
+  { title: "Key System Decisions", sub: "Page 2 of 2 · Swipe or use controls" },
+];
+
+const BANNER_THEMES = [
+  { id: "cobalt", label: "Cobalt", bg: "linear-gradient(125deg, #16224c, #4563ff)" },
+  { id: "obsidian", label: "Obsidian", bg: "linear-gradient(125deg, #0a0c10, #232a38)" },
+  { id: "slate", label: "Slate", bg: "linear-gradient(125deg, #1e293b, #475569)" },
 ];
 
 function extractMedia(post) {
@@ -167,18 +278,25 @@ function Reveal({ children, className = "" }) {
   );
 }
 
-function StoryVisual({ scene, samplePost }) {
+function TheaterVisual({ scene, samplePost }) {
   if (scene === 0) {
     return (
       <div className="hf-scene hf-scene-box" key="express">
+        <div className="hf-person-row" style={{ marginBottom: 12 }}>
+          <Avatar name="you" size={34} />
+          <div className="hf-person-meta">
+            <strong>@you</strong>
+            <span>Composer demonstration</span>
+          </div>
+        </div>
         <div className="hf-scene-input">
-          Just shipped our new photography series — curious what everyone thinks about the warm afternoon light.
+          Just uploaded our updated design notes — curious which layout direction feels strongest for the feed.
         </div>
         <div className="hf-scene-bar">
           <span className="hf-scene-chip"><ImageIcon size={14} /> Photo</span>
           <span className="hf-scene-chip"><Video size={14} /> Video</span>
           <span className="hf-scene-chip"><FileText size={14} /> PDF</span>
-          <span className="hf-scene-send">Publish</span>
+          <span className="hf-scene-send">Publish post</span>
         </div>
       </div>
     );
@@ -190,12 +308,12 @@ function StoryVisual({ scene, samplePost }) {
         <div className="hf-person-row" style={{ marginBottom: 10 }}>
           <Avatar
             name={samplePost?.authorUsername || "creator"}
-            size={34}
+            size={36}
             src={samplePost?.authorAvatarUrl}
           />
           <div className="hf-person-meta">
             <strong>@{samplePost?.authorUsername || "huddle_member"}</strong>
-            <span>{samplePost ? ago(samplePost.createdAt) : "Live feed preview"}</span>
+            <span>{samplePost ? ago(samplePost.createdAt) : "Live feed sample"}</span>
           </div>
         </div>
         <p className="hf-node-text" style={{ marginTop: 0 }}>
@@ -206,7 +324,7 @@ function StoryVisual({ scene, samplePost }) {
             src={media}
             alt="Community post preview"
             className="hf-eco-img"
-            style={{ height: 155, marginBottom: 0 }}
+            style={{ height: 190, marginBottom: 0 }}
             loading="lazy"
           />
         )}
@@ -220,25 +338,45 @@ function StoryVisual({ scene, samplePost }) {
   }
   if (scene === 2) {
     return (
-      <div className="hf-scene hf-scene-box" key="connect">
-        <div className="hf-chat-bubble in">Hey! Loved the notes in your latest thread.</div>
-        <div className="hf-chat-bubble out">Appreciate that — glad they were helpful!</div>
-        <div className="hf-chat-bubble in">Are you posting the full slide deck next week?</div>
+      <div className="hf-scene hf-chat-shell-mini" key="connect">
+        <div className="hf-chat-list-mini" aria-hidden="true">
+          <div className="hf-chat-partner is-active">
+            <Avatar name="maya" size={26} />
+            <span>@maya_lin</span>
+          </div>
+          <div className="hf-chat-partner">
+            <Avatar name="arjun" size={26} />
+            <span>@arjun_dev</span>
+          </div>
+        </div>
+        <div>
+          <div className="hf-chat-bubble in">Hey! Loved the notes in your latest thread.</div>
+          <div className="hf-chat-bubble out">Appreciate that — glad they were helpful!</div>
+          <div className="hf-chat-bubble in">Are you posting the slide deck next week?</div>
+          <span style={{ fontSize: "0.7rem", color: "var(--hf-muted)" }}>
+            Sample conversation · Private in the real app
+          </span>
+        </div>
       </div>
     );
   }
   return (
-    <div className="hf-scene hf-scene-box" key="identity">
-      <div className="hf-profile-banner" />
+    <div className="hf-scene hf-scene-box" key="belong">
+      <div className="hf-profile-banner" style={{ height: 112 }} />
       <div className="hf-profile-mock">
         <div className="hf-profile-ring">H.</div>
         <span className="hf-scene-chip">Edit profile</span>
       </div>
       <div style={{ padding: "0 14px 8px" }}>
-        <strong style={{ display: "block", fontSize: "0.98rem" }}>Your Name</strong>
-        <span style={{ fontSize: "0.8rem", color: "var(--hf-muted)" }}>
+        <strong style={{ display: "block", fontSize: "1.05rem" }}>Your Name</strong>
+        <span style={{ fontSize: "0.82rem", color: "var(--hf-muted)" }}>
           @yourhandle · Designer &amp; curious builder
         </span>
+        <div className="hf-activity-topics" style={{ marginTop: 12 }}>
+          <span className="hf-topic-pill">Posts</span>
+          <span className="hf-topic-pill">Media</span>
+          <span className="hf-topic-pill">Documents</span>
+        </div>
       </div>
     </div>
   );
@@ -246,7 +384,13 @@ function StoryVisual({ scene, samplePost }) {
 
 export default function Landing() {
   const { user, ready, theme, toggleTheme } = useSession();
+  const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
 
+  const initialTopic = searchParams.get("topic") || "For You";
+  const [activeTab, setActiveTab] = useState(
+    DISCOVERY_TABS.some((t) => t.key === initialTopic) ? initialTopic : "For You",
+  );
   const [scrolled, setScrolled] = useState(false);
   const [showTop, setShowTop] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -254,13 +398,17 @@ export default function Landing() {
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+
   const [activeScene, setActiveScene] = useState(0);
+  const [labMode, setLabMode] = useState("pdf");
   const [miniSlide, setMiniSlide] = useState(0);
   const [savedDemo, setSavedDemo] = useState(false);
-  const [activeTab, setActiveTab] = useState("For You");
+  const [bannerTheme, setBannerTheme] = useState("cobalt");
+  const [activeOwnership, setActiveOwnership] = useState("auth");
 
   const ecoRef = useRef(null);
-  const stepRefs = useRef([]);
+  const activeBanner = BANNER_THEMES.find((b) => b.id === bannerTheme) || BANNER_THEMES[0];
+  const ownership = OWNERSHIP_ITEMS.find((o) => o.id === activeOwnership) || OWNERSHIP_ITEMS[0];
 
   useEffect(() => {
     const onScroll = () => {
@@ -298,28 +446,23 @@ export default function Landing() {
     };
   }, []);
 
-  useEffect(() => {
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            const idx = Number(entry.target.dataset.scene);
-            if (!Number.isNaN(idx)) setActiveScene(idx);
-          }
-        });
-      },
-      { rootMargin: "-35% 0px -45% 0px", threshold: 0.1 },
-    );
-    stepRefs.current.forEach((el) => el && io.observe(el));
-    return () => io.disconnect();
-  }, []);
+  const handleTabChange = (key) => {
+    setActiveTab(key);
+    if (key === "For You") {
+      searchParams.delete("topic");
+      setSearchParams(searchParams, { replace: true });
+    } else {
+      setSearchParams({ topic: key }, { replace: true });
+    }
+  };
 
   const curated = useMemo(() => {
-    const photoPost = posts.find((p) => extractMedia(p) && p.text) || posts.find((p) => extractMedia(p)) || posts[0] || null;
-    const secondary = posts.find((p) => p._id !== photoPost?._id && p.text) || null;
-    const bubble = posts.find((p) => p._id !== photoPost?._id && p._id !== secondary?._id) || secondary;
+    const photoPost =
+      posts.find((p) => extractMedia(p) && p.text) ||
+      posts.find((p) => extractMedia(p)) ||
+      posts[0] ||
+      null;
     const editorial = posts.slice(0, 5);
-    const constellationImages = HERO_GALLERY_IMAGES;
     const uniqueAuthors = [];
     const seen = new Set();
     for (const p of posts) {
@@ -329,7 +472,7 @@ export default function Landing() {
       }
       if (uniqueAuthors.length >= 6) break;
     }
-    return { photoPost, secondary, bubble, editorial, constellationImages, uniqueAuthors };
+    return { photoPost, editorial, uniqueAuthors };
   }, [posts]);
 
   const filteredPosts = useMemo(() => {
@@ -366,7 +509,7 @@ export default function Landing() {
 
   return (
     <div className="hf-root" id="top">
-      {/* 03 — Floating Navigation */}
+      {/* Floating Navigation */}
       <header className={`hf-nav-shell ${scrolled ? "is-scrolled" : ""}`}>
         <div className="hf-nav-bar">
           <Brand to="/" />
@@ -417,7 +560,7 @@ export default function Landing() {
       </header>
 
       <main>
-        {/* 06 — Cosmos-Inspired Spatial Constellation Hero */}
+        {/* Preserved Hero Constellation (10 curated editorial images) */}
         <section
           className="hf-cosmos-hero"
           ref={ecoRef}
@@ -427,8 +570,8 @@ export default function Landing() {
           <div className="hf-hero-atmosphere" aria-hidden="true" />
 
           <div className="hf-cosmos-grid" aria-hidden="true">
-            {curated.constellationImages.map((src, i) => (
-              <div key={i} className={`hf-cosmos-tile hf-ct-${i + 1}`}>
+            {HERO_GALLERY_IMAGES.map((src, i) => (
+              <div key={src} className={`hf-cosmos-tile hf-ct-${i + 1}`}>
                 <img src={src} alt="" loading={i < 4 ? "eager" : "lazy"} />
               </div>
             ))}
@@ -460,13 +603,13 @@ export default function Landing() {
           </div>
 
           <div className="hf-cosmos-strip" aria-hidden="true">
-            {curated.constellationImages.slice(0, 6).map((src, i) => (
-              <img key={i} src={src} alt="" loading="lazy" />
+            {HERO_GALLERY_IMAGES.slice(0, 6).map((src) => (
+              <img key={src} src={src} alt="" loading="lazy" />
             ))}
           </div>
         </section>
 
-        {/* 05 — Community Activity Strip */}
+        {/* Live Community Pulse */}
         {stats && (
           <section className="hf-activity" aria-label="Live community activity">
             <div className="hf-wrap hf-activity-inner">
@@ -510,29 +653,29 @@ export default function Landing() {
           </section>
         )}
 
-        {/* 06 — Living Community Showcase */}
+        {/* 02 & 03 — The Community Editorial + Discovery Control Center */}
         <section className="hf-section" id="community">
           <div className="hf-wrap">
             <Reveal className="hf-sec-head is-wide">
               <p className="hf-eyebrow" style={{ marginBottom: 14 }}>The world inside Huddle</p>
-              <h2>Follow your curiosity.</h2>
+              <h2>Different perspectives. Endless discoveries.</h2>
               <p>
-                Every person brings a different perspective. Switch categories to explore
-                real public posts from the Huddle community.
+                A collection of ideas, creativity and conversations from the people who
+                make Huddle what it is.
               </p>
             </Reveal>
 
-            <div className="hf-tabs-row" role="tablist" aria-label="Filter community preview">
-              {["For You", "Technology", "AI", "Design", "Photography", "Web"].map((tab) => (
+            <div className="hf-rail-wrap" role="tablist" aria-label="Filter community preview">
+              {DISCOVERY_TABS.map((tab) => (
                 <button
-                  key={tab}
+                  key={tab.key}
                   type="button"
                   role="tab"
-                  aria-selected={activeTab === tab}
-                  className={`hf-tab-btn ${activeTab === tab ? "is-active" : ""}`}
-                  onClick={() => setActiveTab(tab)}
+                  aria-selected={activeTab === tab.key}
+                  className={`hf-rail-tab ${activeTab === tab.key ? "is-active" : ""}`}
+                  onClick={() => handleTabChange(tab.key)}
                 >
-                  {tab === "Web" ? "Development" : tab}
+                  {tab.label}
                 </button>
               ))}
             </div>
@@ -546,26 +689,73 @@ export default function Landing() {
                 </>
               ) : error ? (
                 <div className="hf-empty-state">
-                  Could not load community posts right now. Open the feed to try again.
+                  Could not load community posts right now. Open the feed to retry.
                 </div>
               ) : filteredPosts.length === 0 ? (
                 <div className="hf-empty-state">
-                  No public posts yet. Be the first person to share something on Huddle.
+                  No public posts yet. Join Huddle and start the first conversation.
                 </div>
               ) : (
                 filteredPosts.map((post, idx) => {
                   const media = extractMedia(post);
-                  const cls =
-                    idx === 0
-                      ? "hf-ed-feature"
-                      : idx <= 2
-                        ? "hf-ed-half"
-                        : "hf-ed-third";
+                  const isVideo = post?.attachment?.kind === "video";
+                  const isPdf = post?.attachment?.kind === "document";
+
+                  if (idx === 0 && media) {
+                    return (
+                      <article
+                        key={post._id}
+                        className="hf-ed-card hf-ed-feature hf-ed-photo-overlay hf-ed-clickable"
+                        onClick={() => navigate("/feed")}
+                      >
+                        <img
+                          src={media}
+                          alt={`Post by @${post.authorUsername}`}
+                          className="hf-ed-bg"
+                          loading="lazy"
+                        />
+                        <div className="hf-ed-scrim" aria-hidden="true" />
+                        <div className="hf-ed-overlay-body">
+                          <Link
+                            to={`/u/${post.authorUsername}`}
+                            className="hf-person-row"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            <Avatar name={post.authorUsername} size={36} src={post.authorAvatarUrl} />
+                            <div className="hf-person-meta">
+                              <strong>@{post.authorUsername}</strong>
+                              <span>{ago(post.createdAt)}</span>
+                            </div>
+                          </Link>
+                          {post.text && (
+                            <p className="hf-ed-text">
+                              {post.text.length > 200 ? `${post.text.slice(0, 200)}…` : post.text}
+                            </p>
+                          )}
+                          <div className="hf-ed-counts" style={{ fontSize: "0.82rem" }}>
+                            <span><Heart size={14} /> {post.likeCount ?? 0}</span>
+                            <span><MessageCircle size={14} /> {post.commentCount ?? 0}</span>
+                          </div>
+                        </div>
+                      </article>
+                    );
+                  }
+
+                  const cls = idx <= 2 ? "hf-ed-half" : "hf-ed-third";
                   return (
-                    <article key={post._id} className={`hf-ed-card ${cls}`}>
+                    <article
+                      key={post._id}
+                      className={`hf-ed-card ${cls} ${!media && !isVideo && !isPdf ? "hf-ed-quote" : ""} hf-ed-clickable`}
+                      onClick={() => navigate("/feed")}
+                    >
                       <div>
-                        <Link to={`/u/${post.authorUsername}`} className="hf-person-row" style={{ marginBottom: 12 }}>
-                          <Avatar name={post.authorUsername} size={34} src={post.authorAvatarUrl} />
+                        <Link
+                          to={`/u/${post.authorUsername}`}
+                          className="hf-person-row"
+                          style={{ marginBottom: 12 }}
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <Avatar name={post.authorUsername} size={32} src={post.authorAvatarUrl} />
                           <div className="hf-person-meta">
                             <strong>@{post.authorUsername}</strong>
                             <span>{ago(post.createdAt)}</span>
@@ -573,9 +763,7 @@ export default function Landing() {
                         </Link>
                         {post.text && (
                           <p className="hf-ed-text">
-                            {post.text.length > (idx === 0 ? 220 : 140)
-                              ? `${post.text.slice(0, idx === 0 ? 220 : 140)}…`
-                              : post.text}
+                            {post.text.length > 150 ? `${post.text.slice(0, 150)}…` : post.text}
                           </p>
                         )}
                       </div>
@@ -584,9 +772,23 @@ export default function Landing() {
                         <img
                           src={media}
                           alt={`Post by @${post.authorUsername}`}
-                          className={idx === 0 ? "hf-ed-media" : "hf-ed-media-sm"}
+                          className="hf-ed-media-sm"
                           loading="lazy"
                         />
+                      )}
+
+                      {isVideo && (
+                        <div className="hf-scene-box" style={{ display: "flex", alignItems: "center", gap: 10, padding: "12px 14px" }}>
+                          <Play size={16} style={{ color: "var(--hf-highlight)" }} />
+                          <span style={{ fontSize: "0.84rem", fontWeight: 500 }}>Video post</span>
+                        </div>
+                      )}
+
+                      {isPdf && (
+                        <div className="hf-scene-box" style={{ display: "flex", alignItems: "center", gap: 10, padding: "12px 14px" }}>
+                          <FileText size={16} style={{ color: "var(--hf-highlight)" }} />
+                          <span style={{ fontSize: "0.84rem", fontWeight: 500 }}>Document slides</span>
+                        </div>
                       )}
 
                       <div className="hf-ed-foot">
@@ -594,109 +796,146 @@ export default function Landing() {
                           <span><Heart size={14} /> {post.likeCount ?? 0}</span>
                           <span><MessageCircle size={14} /> {post.commentCount ?? 0}</span>
                         </div>
-                        <Link to="/feed" style={{ color: "var(--hf-highlight)", fontWeight: 600 }}>
-                          Open feed →
-                        </Link>
                       </div>
                     </article>
                   );
                 })
               )}
             </div>
+
+            <div style={{ marginTop: 34, display: "flex", justifyContent: "center" }}>
+              <Link to={activeTab === "For You" ? "/feed" : `/feed?q=${encodeURIComponent(activeTab)}`} className="hf-btn-primary hf-btn-lg">
+                <span>Explore the Community</span>
+                <ArrowRight size={17} />
+              </Link>
+            </div>
           </div>
         </section>
 
-        {/* 07 — Immersive Product Storytelling */}
+        {/* 04 — The Huddle Product Theater */}
         <section className="hf-section hf-section-elevated" id="experience">
           <div className="hf-wrap">
             <Reveal className="hf-sec-head">
-              <h2>Social, reimagined around you.</h2>
-              <p>Every part of Huddle is crafted to feel immediate, expressive and calm.</p>
+              <p className="hf-eyebrow" style={{ marginBottom: 14 }}>Product theater</p>
+              <h2>Meet a different kind of social.</h2>
+              <p>Designed for expression, discovery and meaningful connection.</p>
             </Reveal>
 
-            <div className="hf-story-grid">
-              <div className="hf-story-steps">
+            <div className="hf-theater-grid">
+              <div className="hf-theater-rail" role="tablist" aria-label="Product scenes">
                 {STORY_SCENES.map((s, idx) => (
-                  <div
+                  <button
                     key={s.id}
-                    data-scene={idx}
-                    ref={(el) => {
-                      stepRefs.current[idx] = el;
-                    }}
-                    className={`hf-story-step ${activeScene === idx ? "is-active" : ""}`}
+                    type="button"
+                    role="tab"
+                    aria-selected={activeScene === idx}
+                    className={`hf-theater-btn ${activeScene === idx ? "is-active" : ""}`}
                     onClick={() => setActiveScene(idx)}
                   >
-                    <span className="hf-story-num">{s.num}</span>
-                    <h3>{s.title}</h3>
+                    <span className="hf-story-num" style={{ marginBottom: 0 }}>{s.num}</span>
+                    <strong>{s.title}</strong>
                     <p>{s.desc}</p>
-                  </div>
+                  </button>
                 ))}
               </div>
 
               <div className="hf-story-stage-wrap">
-                <div className="hf-story-stage">
+                <div className="hf-story-stage" style={{ minHeight: 430 }}>
                   <span className="hf-story-label">
                     {activeScene === 1 && curated.photoPost
-                      ? "Live feed sample"
-                      : "Illustrative interface preview"}
+                      ? "Live community sample"
+                      : "Interactive demonstration"}
                   </span>
-                  <StoryVisual scene={activeScene} samplePost={curated.photoPost} />
+                  <TheaterVisual scene={activeScene} samplePost={curated.photoPost} />
                 </div>
               </div>
             </div>
           </div>
         </section>
 
-        {/* 08 — Editorial Feature Architecture */}
+        {/* 05 — The Interactive Feature Lab */}
         <section className="hf-section">
           <div className="hf-wrap">
             <Reveal className="hf-sec-head">
-              <h2>Everything feels more connected.</h2>
-              <p>Thoughtful interactions designed for real people and everyday creativity.</p>
+              <p className="hf-eyebrow" style={{ marginBottom: 14 }}>Feature lab</p>
+              <h2>Small details. A better social experience.</h2>
+              <p>Try safe, local previews of the interactions inside Huddle.</p>
             </Reveal>
 
             <div className="hf-bento">
               <article className="hf-bento-tile hf-span-7">
-                <div>
-                  <h3>Rich media publishing</h3>
-                  <p>Post text, photos, MP4/WebM video and swipeable PDF slide decks right in the feed.</p>
-                </div>
-                <div className="hf-mini-slide">
+                <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
                   <div>
-                    <strong style={{ display: "block", fontSize: "0.94rem" }}>
-                      {MINI_SLIDES[miniSlide].title}
-                    </strong>
-                    <span style={{ fontSize: "0.78rem", color: "var(--hf-muted)" }}>
-                      {MINI_SLIDES[miniSlide].sub}
-                    </span>
+                    <h3>Rich media publishing</h3>
+                    <p>Switch between supported post formats in one unified composer.</p>
                   </div>
-                  <div style={{ display: "flex", gap: 6 }}>
-                    <button
-                      type="button"
-                      className="hf-icon-btn"
-                      aria-label="Previous preview slide"
-                      onClick={() => setMiniSlide(0)}
-                      disabled={miniSlide === 0}
-                    >
-                      <ChevronLeft size={16} />
-                    </button>
-                    <button
-                      type="button"
-                      className="hf-icon-btn"
-                      aria-label="Next preview slide"
-                      onClick={() => setMiniSlide(1)}
-                      disabled={miniSlide === 1}
-                    >
-                      <ChevronRight size={16} />
-                    </button>
+                  <div className="hf-lab-tabs" role="tablist" aria-label="Media format demo">
+                    {["text", "photo", "pdf"].map((m) => (
+                      <button
+                        key={m}
+                        type="button"
+                        role="tab"
+                        aria-selected={labMode === m}
+                        className={`hf-lab-tab ${labMode === m ? "is-active" : ""}`}
+                        onClick={() => setLabMode(m)}
+                      >
+                        {m.toUpperCase()}
+                      </button>
+                    ))}
                   </div>
                 </div>
+
+                {labMode === "pdf" ? (
+                  <div className="hf-mini-slide">
+                    <div>
+                      <strong style={{ display: "block", fontSize: "0.96rem" }}>
+                        {MINI_SLIDES[miniSlide].title}
+                      </strong>
+                      <span style={{ fontSize: "0.8rem", color: "var(--hf-muted)" }}>
+                        {MINI_SLIDES[miniSlide].sub}
+                      </span>
+                    </div>
+                    <div style={{ display: "flex", gap: 6 }}>
+                      <button
+                        type="button"
+                        className="hf-icon-btn"
+                        aria-label="Previous sample slide"
+                        onClick={() => setMiniSlide(0)}
+                        disabled={miniSlide === 0}
+                      >
+                        <ChevronLeft size={16} />
+                      </button>
+                      <button
+                        type="button"
+                        className="hf-icon-btn"
+                        aria-label="Next sample slide"
+                        onClick={() => setMiniSlide(1)}
+                        disabled={miniSlide === 1}
+                      >
+                        <ChevronRight size={16} />
+                      </button>
+                    </div>
+                  </div>
+                ) : labMode === "photo" ? (
+                  <img
+                    src="/hero-ceramics.jpg"
+                    alt="Sample photography post"
+                    style={{ width: "100%", height: 170, objectFit: "cover", borderRadius: 12 }}
+                    loading="lazy"
+                  />
+                ) : (
+                  <div className="hf-scene-box">
+                    <p style={{ margin: 0, fontSize: "0.95rem", lineHeight: 1.55 }}>
+                      “Good interfaces feel quiet until the moment you need them.”
+                    </p>
+                  </div>
+                )}
               </article>
 
               <article className="hf-bento-tile hf-span-5">
                 <div>
                   <h3>Saved posts</h3>
-                  <p>Bookmark threads and guides you want to return to later.</p>
+                  <p>Bookmark a sample post and see it appear in your saved tray.</p>
                 </div>
                 <div>
                   <button
@@ -705,81 +944,102 @@ export default function Landing() {
                     onClick={() => setSavedDemo((v) => !v)}
                   >
                     <Bookmark size={16} fill={savedDemo ? "currentColor" : "none"} />
-                    <span>{savedDemo ? "Saved to Bookmarks" : "Try bookmarking"}</span>
+                    <span>{savedDemo ? "Saved locally" : "Bookmark sample"}</span>
                   </button>
+                  <div className="hf-saved-list">
+                    {savedDemo
+                      ? "1 saved item: Q1 Architecture Notes"
+                      : "Your saved collection is empty."}
+                  </div>
                 </div>
               </article>
 
-              <article className="hf-bento-tile hf-span-4">
+              <article className="hf-bento-tile hf-span-6">
                 <div>
                   <h3>Private conversations</h3>
-                  <p>Move beyond public comments with dedicated direct messaging.</p>
+                  <p>Clean one-on-one message threads built directly into Huddle.</p>
                 </div>
-                <div className="hf-chat-bubble in" style={{ marginBottom: 0 }}>
-                  See you in the design thread!
+                <div className="hf-scene-box">
+                  <div className="hf-chat-bubble in">Did you see the updated feed layout?</div>
+                  <div className="hf-chat-bubble out" style={{ marginBottom: 0 }}>
+                    Yes — much calmer to browse now.
+                  </div>
                 </div>
               </article>
 
-              <article className="hf-bento-tile hf-span-8">
+              <article className="hf-bento-tile hf-span-6">
                 <div>
-                  <h3>Personalized profiles &amp; discovery</h3>
-                  <p>
-                    Customize your avatar, bio and cropped 3:1 banner, and explore topics that
-                    spark your curiosity.
-                  </p>
+                  <h3>Personalized profiles</h3>
+                  <p>Preview banner tones with your avatar and bio before joining.</p>
                 </div>
-                <div className="hf-activity-topics">
-                  {["#Technology", "#Design", "#Photography", "#WebDev", "#AI"].map((t) => (
-                    <Link
-                      key={t}
-                      to={`/feed?q=${encodeURIComponent(t.slice(1))}`}
-                      className="hf-topic-pill"
-                    >
-                      {t}
-                    </Link>
-                  ))}
+                <div className="hf-scene-box">
+                  <div className="hf-profile-banner" style={{ background: activeBanner.bg, height: 64 }} />
+                  <div className="hf-profile-mock" style={{ paddingBottom: 0 }}>
+                    <div className="hf-profile-ring" style={{ width: 46, height: 46 }}>H.</div>
+                    <div className="hf-swatch-row" aria-label="Banner preview swatches">
+                      {BANNER_THEMES.map((b) => (
+                        <button
+                          key={b.id}
+                          type="button"
+                          className={`hf-swatch ${bannerTheme === b.id ? "is-active" : ""}`}
+                          style={{ background: b.bg }}
+                          aria-label={`Preview ${b.label} banner`}
+                          onClick={() => setBannerTheme(b.id)}
+                        />
+                      ))}
+                    </div>
+                  </div>
                 </div>
               </article>
             </div>
           </div>
         </section>
 
-        {/* 09 — Discover Your Interests */}
+        {/* 06 — The Interest Atlas */}
         <section className="hf-section hf-section-elevated" id="discover">
           <div className="hf-wrap">
             <Reveal className="hf-sec-head is-wide">
-              <h2>Curiosity looks good on you.</h2>
-              <p>Jump straight into the topics that matter most to you.</p>
+              <p className="hf-eyebrow" style={{ marginBottom: 14 }}>Interest atlas</p>
+              <h2>There&apos;s a world for every curiosity.</h2>
+              <p>Jump straight into the conversations that match what you love.</p>
             </Reveal>
 
-            <div className="hf-interests">
-              {INTERESTS.map(({ label, q, icon: Icon }) => (
+            <div className="hf-atlas-grid">
+              {INTEREST_ATLAS.map((item) => (
                 <Link
-                  key={label}
-                  to={`/feed?q=${encodeURIComponent(q)}`}
-                  className="hf-interest-card"
+                  key={item.label}
+                  to={`/feed?q=${encodeURIComponent(item.q)}`}
+                  className={`hf-atlas-tile ${item.featured ? "is-featured" : ""}`}
                 >
-                  <span className="hf-interest-left">
-                    <span className="hf-interest-icon" aria-hidden="true">
-                      <Icon size={18} />
-                    </span>
-                    <span>{label}</span>
-                  </span>
-                  <ArrowRight size={16} style={{ color: "var(--hf-muted)" }} />
+                  <img src={item.img} alt={item.label} loading="lazy" />
+                  <div className="hf-atlas-scrim" aria-hidden="true" />
+                  <div className="hf-atlas-copy">
+                    <strong>
+                      <span>{item.label}</span>
+                      <ArrowRight size={17} />
+                    </strong>
+                    <span>{item.desc}</span>
+                  </div>
                 </Link>
               ))}
             </div>
           </div>
         </section>
 
-        {/* 10 — Quiet Brand Statement */}
+        {/* 07 — The Manifesto Experience */}
         <section className="hf-statement">
           <div className="hf-statement-glow" aria-hidden="true" />
+          <svg className="hf-orbital-svg" viewBox="0 0 860 480" aria-hidden="true">
+            <ellipse cx="430" cy="240" rx="380" ry="150" />
+            <ellipse cx="430" cy="240" rx="280" ry="110" transform="rotate(-10 430 240)" />
+            <ellipse cx="430" cy="240" rx="190" ry="75" transform="rotate(14 430 240)" />
+          </svg>
           <div className="hf-wrap hf-statement-inner">
             <Reveal>
               <h2>
-                <span>The internet is bigger</span>
-                <span className="is-dim">than your algorithm.</span>
+                <span>The internet</span>
+                <span className="is-dim">is bigger than</span>
+                <span>your algorithm.</span>
               </h2>
               <p>
                 Find your people. Find your perspective. Find your Huddle.
@@ -788,55 +1048,57 @@ export default function Landing() {
           </div>
         </section>
 
-        {/* 11 — Privacy and Trust */}
+        {/* 08 — The Digital Ownership Center */}
         <section className="hf-section hf-section-elevated">
-          <div className="hf-wrap hf-trust-grid">
-            <Reveal className="hf-sec-head" style={{ marginBottom: 0 }}>
-              <h2>Your world. Your rules.</h2>
+          <div className="hf-wrap">
+            <Reveal className="hf-sec-head">
+              <p className="hf-eyebrow" style={{ marginBottom: 14 }}>Digital ownership</p>
+              <h2>Your digital world belongs to you.</h2>
               <p>
-                Built with straightforward account controls and modern authentication
-                — only promising what Huddle actually implements.
+                Straightforward controls that put your account, identity and information
+                in your hands.
               </p>
             </Reveal>
 
-            <div className="hf-trust-list">
-              <div className="hf-trust-item">
-                <ShieldCheck size={18} />
-                <strong>Secure authentication</strong>
-                <span>Hashed passwords and HttpOnly session cookies with session versioning.</span>
+            <div className="hf-ownership-shell">
+              <div className="hf-ownership-nav" role="tablist" aria-label="Account controls">
+                {OWNERSHIP_ITEMS.map(({ id, label, icon: Icon }) => (
+                  <button
+                    key={id}
+                    type="button"
+                    role="tab"
+                    aria-selected={activeOwnership === id}
+                    className={`hf-ownership-btn ${activeOwnership === id ? "is-active" : ""}`}
+                    onClick={() => setActiveOwnership(id)}
+                  >
+                    <Icon size={16} />
+                    <span>{label}</span>
+                  </button>
+                ))}
               </div>
-              <div className="hf-trust-item">
-                <KeyRound size={18} />
-                <strong>Google Sign-In</strong>
-                <span>One-tap sign-in verified server-side via Google Identity Services.</span>
-              </div>
-              <div className="hf-trust-item">
-                <MailCheck size={18} />
-                <strong>Email password recovery</strong>
-                <span>Single-use hashed reset links expiring after 15 minutes.</span>
-              </div>
-              <div className="hf-trust-item">
-                <Lock size={18} />
-                <strong>Private messaging</strong>
-                <span>Conversations are scoped strictly to participating members.</span>
-              </div>
-              <div className="hf-trust-item">
-                <Download size={18} />
-                <strong>Account data export</strong>
-                <span>Download a full JSON archive of your profile and authored posts.</span>
-              </div>
-              <div className="hf-trust-item">
-                <Trash2 size={18} />
-                <strong>Account deletion controls</strong>
-                <span>Delete your account anytime directly from Settings.</span>
+
+              <div className="hf-ownership-panel" key={ownership.id}>
+                <span className="hf-eyebrow" style={{ marginBottom: 0 }}>{ownership.badge}</span>
+                <h3>{ownership.title}</h3>
+                <p>{ownership.desc}</p>
+                <div className="hf-ownership-card">
+                  <span>{ownership.summary}</span>
+                  <Link to="/settings" style={{ color: "var(--hf-highlight)", fontWeight: 600, whiteSpace: "nowrap" }}>
+                    Open settings →
+                  </Link>
+                </div>
               </div>
             </div>
           </div>
         </section>
 
-        {/* 12 — Final Conversion Experience */}
+        {/* 10 — The Final Connection */}
         <section className="hf-closing">
           <div className="hf-closing-orbit" aria-hidden="true" />
+          <svg className="hf-orbital-svg" viewBox="0 0 860 480" aria-hidden="true">
+            <ellipse cx="430" cy="240" rx="340" ry="145" />
+            <ellipse cx="430" cy="240" rx="240" ry="100" transform="rotate(12 430 240)" />
+          </svg>
           <div className="hf-wrap hf-closing-inner">
             {curated.uniqueAuthors.length > 0 && (
               <div className="hf-closing-avatars" aria-hidden="true">
@@ -846,14 +1108,16 @@ export default function Landing() {
               </div>
             )}
             <h2>
-              The next great conversation
+              Your next great
               <br />
-              starts with you.
+              conversation
+              <br />
+              starts here.
             </h2>
-            <p>Bring your ideas, your curiosity and your perspective. There is a place for all of it on Huddle.</p>
+            <p>Bring your ideas. Bring your curiosity. Bring yourself.</p>
             <div className="hf-hero-ctas" style={{ justifyContent: "center" }}>
               <Link to="/signup" className="hf-btn-primary hf-btn-lg">
-                <span>Join Huddle — It&apos;s free</span>
+                <span>Join Huddle</span>
                 <ArrowRight size={17} />
               </Link>
               <Link to="/feed" className="hf-btn-outline">
@@ -864,7 +1128,7 @@ export default function Landing() {
         </section>
       </main>
 
-      {/* 13 — Editorial Footer */}
+      {/* Preserved SOTKE-style Architectural Monolith Footer */}
       <footer className="hf-footer">
         <div className="hf-wrap">
           <div className="hf-footer-top">
@@ -931,6 +1195,7 @@ export default function Landing() {
         </div>
       </footer>
 
+      {/* Preserved Floating Back-to-Top Button */}
       <button
         type="button"
         className={`hf-floating-top ${showTop ? "is-visible" : ""}`}
