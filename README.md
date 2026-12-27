@@ -166,7 +166,7 @@ Successful responses wrap values in `data`. Feed responses include `nextCursor`.
 | `POST /api/auth/logout` | Public | Clear session cookie |
 | `GET /api/auth/me` | Required | Current user identity, or `401` |
 | `POST /api/auth/change-password` | Required | Verify current password, rotate session version, and renew cookie |
-| `POST /api/auth/forgot-password` | Public | Rate-limited email reset request (no enumeration, 15-min hashed token via Resend) |
+| `POST /api/auth/forgot-password` | Public | Rate-limited email reset request (no enumeration, 15-min hashed token via Brevo) |
 | `POST /api/auth/reset-password` | Public | Verify single-use hashed token, enforce strong password, revoke old sessions |
 | `GET /api/posts?cursor=…` | Public | Paginated public feed, newest first |
 | `GET /api/posts/saved` | Required | Paginated bookmarks for the signed-in user |
@@ -218,8 +218,9 @@ Cloudinary uses `image`, `video`, and `raw` resource types respectively. Local s
 | `TRUST_PROXY` | Backend | `1` behind a trusted single proxy, `0` locally |
 | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Backend | All three required in production |
 | `CLOUDINARY_MEDIA_FOLDER` | Backend | Cloudinary folder for new assets, default `huddle` |
-| `RESEND_API_KEY` | Backend | Resend API key required for sending real password reset emails |
-| `EMAIL_FROM` | Backend | Verified sender address, e.g. `Huddle <onboarding@resend.dev>` or your custom domain |
+| `BREVO_API_KEY` | Backend | Brevo API key required for sending real password reset emails |
+| `BREVO_SENDER_EMAIL` | Backend | Verified sender email address in Brevo (or set `EMAIL_FROM`) |
+| `BREVO_SENDER_NAME` | Backend | Sender display name in reset emails, default `Huddle` |
 | `UPLOAD_DIR` | Backend | Optional local development media directory |
 | `VITE_API_URL` | Frontend build | `/api` locally, absolute HTTPS backend URL ending in `/api` for split deployment |
 

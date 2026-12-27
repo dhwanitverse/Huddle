@@ -294,17 +294,19 @@ test("private conversations, profile media, bookmarks, notifications and account
 
 test("forgot password and reset password flow", async () => {
   const originalFetch = globalThis.fetch;
-  const prevKey = process.env.RESEND_API_KEY;
-  const prevFrom = process.env.EMAIL_FROM;
+  const prevKey = process.env.BREVO_API_KEY;
+  const prevEmail = process.env.BREVO_SENDER_EMAIL;
+  const prevName = process.env.BREVO_SENDER_NAME;
   const sentEmails = [];
 
-  process.env.RESEND_API_KEY = "re_test_key_123";
-  process.env.EMAIL_FROM = "Huddle <onboarding@resend.dev>";
+  process.env.BREVO_API_KEY = "xkeysib-test-key";
+  process.env.BREVO_SENDER_EMAIL = "no-reply@huddle.test";
+  process.env.BREVO_SENDER_NAME = "Huddle";
   globalThis.fetch = async (url, options = {}) => {
-    if (String(url).startsWith("https://api.resend.com/emails")) {
+    if (String(url).startsWith("https://api.brevo.com/v3/smtp/email")) {
       sentEmails.push(JSON.parse(options.body));
-      return new Response(JSON.stringify({ id: "email_test_id" }), {
-        status: 200,
+      return new Response(JSON.stringify({ messageId: "<test@brevo>" }), {
+        status: 201,
         headers: { "Content-Type": "application/json" },
       });
     }
@@ -332,7 +334,7 @@ test("forgot password and reset password flow", async () => {
     assert.equal(missingRes.body.data.debugResetUrl, undefined);
     assert.equal(sentEmails.length, 0);
 
-    // Known email returns identical generic 200 and dispatches real Resend payload
+    // Known email returns identical generic 200 and dispatches real Brevo payload
     const forgotRes = await request(app)
       .post("/api/auth/forgot-password")
       .set(header)
@@ -342,10 +344,11 @@ test("forgot password and reset password flow", async () => {
     assert.equal(forgotRes.body.data.message, missingRes.body.data.message);
     assert.equal(forgotRes.body.data.debugResetUrl, undefined);
     assert.equal(sentEmails.length, 1);
-    assert.deepEqual(sentEmails[0].to, [credentials.email]);
-    assert.match(sentEmails[0].html, /15 minutes/);
+    assert.equal(sentEmails[0].to[0].email, credentials.email);
+    assert.equal(sentEmails[0].sender.email, "no-reply@huddle.test");
+    assert.match(sentEmails[0].htmlContent, /15 minutes/);
 
-    const linkMatch = sentEmails[0].text.match(/https?:\/\/\S+\/reset-password\?token=([a-f0-9]{64})/i);
+    const linkMatch = sentEmails[0].textContent.match(/https?:\/\/\S+\/reset-password\?token=([a-f0-9]{64})/i);
     assert.ok(linkMatch, "Reset email must contain a valid reset URL");
     const rawToken = linkMatch[1];
 
@@ -401,7 +404,7 @@ test("forgot password and reset password flow", async () => {
       .set(header)
       .send({ email: credentials.email })
       .expect(200);
-    const expiredToken = sentEmails[1].text.match(/token=([a-f0-9]{64})/i)[1];
+    const expiredToken = sentEmails[1].textContent.match(/token=([a-f0-9]{64})/i)[1];
     await User.updateOne(
       { email: credentials.email },
       { $set: { resetPasswordExpiresAt: new Date(Date.now() - 1000) } },
@@ -413,8 +416,8 @@ test("forgot password and reset password flow", async () => {
       .expect(400);
 
     // Missing email provider credentials return 503 for real email sending
-    delete process.env.RESEND_API_KEY;
-    delete process.env.EMAIL_FROM;
+    delete process.env.BREVO_API_KEY;
+    delete process.env.BREVO_SENDER_EMAIL;
     await request(app)
       .post("/api/auth/forgot-password")
       .set(header)
@@ -428,9 +431,11 @@ test("forgot password and reset password flow", async () => {
     assert.deepEqual(collections, ["posts", "users"]);
   } finally {
     globalThis.fetch = originalFetch;
-    if (prevKey === undefined) delete process.env.RESEND_API_KEY;
-    else process.env.RESEND_API_KEY = prevKey;
-    if (prevFrom === undefined) delete process.env.EMAIL_FROM;
-    else process.env.EMAIL_FROM = prevFrom;
+    if (prevKey === undefined) delete process.env.BREVO_API_KEY;
+    else process.env.BREVO_API_KEY = prevKey;
+    if (prevEmail === undefined) delete process.env.BREVO_SENDER_EMAIL;
+    else process.env.BREVO_SENDER_EMAIL = prevEmail;
+    if (prevName === undefined) delete process.env.BREVO_SENDER_NAME;
+    else process.env.BREVO_SENDER_NAME = prevName;
   }
 });

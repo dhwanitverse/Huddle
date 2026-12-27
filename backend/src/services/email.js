@@ -1,24 +1,44 @@
 /**
- * Transactional email delivery for Huddle using the Resend HTTP API.
- * Requires RESEND_API_KEY and EMAIL_FROM in environment variables.
+ * Transactional email delivery for Huddle using the Brevo HTTP API.
+ * Requires BREVO_API_KEY and BREVO_SENDER_EMAIL (or EMAIL_FROM) in env.
  * Uses built-in fetch (Node 22+) with zero extra dependencies and works
  * on hosts where outbound SMTP ports are restricted (e.g. Render free tier).
  */
-export async function sendPasswordResetEmail({ to, username, resetUrl }) {
-  const apiKey = process.env.RESEND_API_KEY?.trim();
-  const from = process.env.EMAIL_FROM?.trim();
+function parseSender() {
+  const explicitEmail = process.env.BREVO_SENDER_EMAIL?.trim();
+  const explicitName = process.env.BREVO_SENDER_NAME?.trim();
+  if (explicitEmail) {
+    return { email: explicitEmail, name: explicitName || "Huddle" };
+  }
 
-  if (!apiKey || !from) {
+  const rawFrom = process.env.EMAIL_FROM?.trim();
+  if (!rawFrom) return null;
+
+  const angleMatch = rawFrom.match(/^(.*?)\s*<([^>]+)>$/);
+  if (angleMatch) {
+    return {
+      name: angleMatch[1].trim() || "Huddle",
+      email: angleMatch[2].trim(),
+    };
+  }
+  return { name: "Huddle", email: rawFrom };
+}
+
+export async function sendPasswordResetEmail({ to, username, resetUrl }) {
+  const apiKey = process.env.BREVO_API_KEY?.trim();
+  const sender = parseSender();
+
+  if (!apiKey || !sender?.email) {
     throw Object.assign(
       new Error(
-        "Email service is not configured. Set RESEND_API_KEY and EMAIL_FROM in backend/.env.",
+        "Email service is not configured. Set BREVO_API_KEY and BREVO_SENDER_EMAIL in backend/.env.",
       ),
       { status: 503, code: "EMAIL_NOT_CONFIGURED" },
     );
   }
 
   const subject = "Reset your Huddle password";
-  const text = [
+  const textContent = [
     `Hi @${username},`,
     "",
     "We received a request to reset your Huddle password.",
@@ -34,7 +54,7 @@ export async function sendPasswordResetEmail({ to, username, resetUrl }) {
   const safeUsername = escapeHtml(username);
   const safeUrl = escapeHtml(resetUrl);
 
-  const html = `
+  const htmlContent = `
 <!DOCTYPE html>
 <html lang="en">
   <body style="margin:0;padding:24px 12px;background:#f4f6f9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#111827;">
@@ -72,25 +92,26 @@ export async function sendPasswordResetEmail({ to, username, resetUrl }) {
 </html>
   `.trim();
 
-  const response = await fetch("https://api.resend.com/emails", {
+  const response = await fetch("https://api.brevo.com/v3/smtp/email", {
     method: "POST",
     headers: {
-      Authorization: `Bearer ${apiKey}`,
-      "Content-Type": "application/json",
+      "api-key": apiKey,
+      accept: "application/json",
+      "content-type": "application/json",
     },
     body: JSON.stringify({
-      from,
-      to: [to],
+      sender,
+      to: [{ email: to, name: username }],
       subject,
-      text,
-      html,
+      textContent,
+      htmlContent,
     }),
   });
 
   if (!response.ok) {
     const body = await response.text().catch(() => "");
     console.error(
-      `[Huddle Email] Resend API error (${response.status}):`,
+      `[Huddle Email] Brevo API error (${response.status}):`,
       body.slice(0, 300),
     );
     throw Object.assign(
@@ -99,7 +120,7 @@ export async function sendPasswordResetEmail({ to, username, resetUrl }) {
     );
   }
 
-  return { delivered: true, mode: "resend" };
+  return { delivered: true, mode: "brevo" };
 }
 
 function escapeHtml(value) {
