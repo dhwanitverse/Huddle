@@ -106,12 +106,12 @@
 
 .hi-meta-col {
   position: relative;
-  z-index: 5;
+  z-index: 10;
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  max-width: 280px;
-  padding-bottom: 12px;
+  gap: 12px;
+  max-width: 240px;
+  padding-bottom: 18px;
 }
 
 .hi-meta-actions {
@@ -250,9 +250,11 @@
   transform: scale(1.04);
 }
 
-/* Strip positions & tilts mirroring reference composition */
+/* Strip positions & tilts — dramatic overlap with clear readability on CTAs and words */
 .hi-s1 {
-  left: 10%;
+  left: 20%;
+  bottom: -120px;
+  width: clamp(114px, 10vw, 146px);
   transform: rotate(-10deg);
 }
 .hi-s1:hover {
@@ -260,8 +262,9 @@
 }
 
 .hi-s2 {
-  left: 29%;
-  bottom: -90px;
+  left: 34%;
+  bottom: -158px;
+  width: clamp(114px, 10vw, 146px);
   transform: rotate(7deg);
 }
 .hi-s2:hover {
@@ -269,8 +272,9 @@
 }
 
 .hi-s3 {
-  left: 51%;
-  bottom: -74px;
+  left: 49%;
+  bottom: -110px;
+  width: clamp(112px, 9.6vw, 142px);
   transform: rotate(-6deg);
 }
 .hi-s3:hover {
@@ -278,8 +282,9 @@
 }
 
 .hi-s4 {
-  right: 8%;
-  bottom: -165px;
+  right: 4%;
+  bottom: -215px;
+  width: clamp(106px, 9vw, 132px);
   transform: rotate(10deg);
 }
 .hi-s4:hover {
