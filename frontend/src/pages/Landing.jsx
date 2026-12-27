@@ -488,6 +488,8 @@ export default function Landing() {
     DISCOVERY_TABS.some((t) => t.key === initialTopic) ? initialTopic : "For You",
   );
   const [scrolled, setScrolled] = useState(false);
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const [activeNav, setActiveNav] = useState("community");
   const [showTop, setShowTop] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [stats, setStats] = useState(null);
@@ -508,13 +510,47 @@ export default function Landing() {
 
   useEffect(() => {
     const onScroll = () => {
-      setScrolled(window.scrollY > 36);
-      setShowTop(window.scrollY > 420);
+      const y = window.scrollY;
+      setScrolled(y > 36);
+      setShowTop(y > 420);
+      const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      setScrollProgress(Math.min(1, Math.max(0, y / max)));
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  useEffect(() => {
+    const ids = ["community", "experience", "discover"];
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) setActiveNav(entry.target.id);
+        });
+      },
+      { rootMargin: "-40% 0px -45% 0px", threshold: 0.01 },
+    );
+    ids.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) io.observe(el);
+    });
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e) => {
+      if (e.key === "Escape") setMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [menuOpen]);
 
   useEffect(() => {
     let active = true;
@@ -605,15 +641,25 @@ export default function Landing() {
 
   return (
     <div className="hf-root" id="top">
-      {/* Floating Navigation */}
+      {/* Advanced Floating Navigation */}
       <header className={`hf-nav-shell ${scrolled ? "is-scrolled" : ""}`}>
         <div className="hf-nav-bar">
           <Brand to="/" />
 
           <nav className="hf-nav-links" aria-label="Main navigation">
-            <a href="#discover">Discover</a>
-            <a href="#community">Community</a>
-            <a href="#experience">Experience</a>
+            {[
+              { id: "community", label: "Community" },
+              { id: "experience", label: "Experience" },
+              { id: "discover", label: "Discover" },
+            ].map((item) => (
+              <a
+                key={item.id}
+                href={`#${item.id}`}
+                className={activeNav === item.id && scrolled ? "is-active" : ""}
+              >
+                {item.label}
+              </a>
+            ))}
           </nav>
 
           <div className="hf-nav-actions">
@@ -641,16 +687,24 @@ export default function Landing() {
               {menuOpen ? <X size={18} /> : <Menu size={18} />}
             </button>
           </div>
+
+          <span
+            className="hf-nav-progress"
+            style={{ transform: `scaleX(${scrollProgress})` }}
+            aria-hidden="true"
+          />
         </div>
 
-        <div className={`hf-mobile-drawer ${menuOpen ? "is-open" : ""}`}>
-          <a href="#discover" onClick={closeMenu}>Discover</a>
-          <a href="#community" onClick={closeMenu}>Community</a>
-          <a href="#experience" onClick={closeMenu}>Experience</a>
-          <Link to="/feed" onClick={closeMenu}>Explore feed</Link>
-          <div className="hf-mobile-drawer-cta">
+        <div className={`hf-mobile-overlay ${menuOpen ? "is-open" : ""}`} role="dialog" aria-modal="true" aria-label="Mobile navigation">
+          <div className="hf-mobile-overlay-links">
+            <a href="#community" onClick={closeMenu}>Community</a>
+            <a href="#experience" onClick={closeMenu}>Experience</a>
+            <a href="#discover" onClick={closeMenu}>Discover</a>
+            <Link to="/feed" onClick={closeMenu}>Explore feed</Link>
+          </div>
+          <div className="hf-mobile-overlay-cta">
             <Link to="/login" className="hf-btn-outline" onClick={closeMenu}>Sign in</Link>
-            <Link to="/signup" className="hf-btn-primary" onClick={closeMenu}>Join Huddle</Link>
+            <Link to="/signup" className="hf-btn-primary hf-btn-lg" onClick={closeMenu}>Join Huddle</Link>
           </div>
         </div>
       </header>
