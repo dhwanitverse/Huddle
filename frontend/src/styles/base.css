@@ -435,6 +435,19 @@ button {
   color: var(--text);
 }
 
+.auth-google-slot {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  margin-top: 10px;
+  min-height: 40px;
+}
+
+.auth-google-slot.disabled {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
 .auth-forgot-row {
   display: flex;
   justify-content: flex-end;

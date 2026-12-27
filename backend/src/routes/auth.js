@@ -64,8 +64,92 @@ auth.post("/login", limit, async (req, res) => {
   const user = await User.findOne({ email: data.email }).select(
     "+passwordHash",
   );
-  if (!user || !(await bcrypt.compare(data.password, user.passwordHash)))
+  if (!user) throw fail(401, "Email or password is incorrect.");
+  if (!user.passwordHash) {
+    throw fail(401, "This account uses Google Sign-In. Please continue with Google.");
+  }
+  if (!(await bcrypt.compare(data.password, user.passwordHash))) {
     throw fail(401, "Email or password is incorrect.");
+  }
+  issue(res, user);
+  res.json({ data: publicUser(user) });
+});
+
+async function uniqueGoogleUsername(emailAddress, fallbackName) {
+  const rawBase = (emailAddress.split("@")[0] || fallbackName || "huddle_user")
+    .toLowerCase()
+    .replace(/[^a-z0-9_]/g, "_")
+    .replace(/_+/g, "_")
+    .replace(/^_+|_+$/g, "");
+  const base = rawBase.length >= 3 ? rawBase.slice(0, 18) : `user_${rawBase || "huddle"}`;
+
+  let candidate = base.slice(0, 24);
+  for (let i = 0; i < 10; i++) {
+    const exists = await User.exists({ username: candidate });
+    if (!exists) return candidate;
+    const suffix = crypto.randomInt(1000, 9999).toString();
+    candidate = `${base.slice(0, 24 - suffix.length - 1)}_${suffix}`;
+  }
+  return `user_${crypto.randomBytes(4).toString("hex")}`;
+}
+
+auth.post("/google", limit, async (req, res) => {
+  const clientId = process.env.GOOGLE_CLIENT_ID?.trim();
+  if (!clientId) {
+    throw fail(
+      503,
+      "Google Sign-In is not configured on the server yet.",
+    );
+  }
+
+  const { credential } = z
+    .object({ credential: z.string().trim().min(20).max(4096) })
+    .parse(req.body ?? {});
+
+  const verifyUrl = `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`;
+  const verifyRes = await fetch(verifyUrl);
+  if (!verifyRes.ok) {
+    throw fail(401, "Google sign-in token is invalid or expired.");
+  }
+
+  const info = await verifyRes.json();
+  const validIssuer =
+    info.iss === "accounts.google.com" ||
+    info.iss === "https://accounts.google.com";
+  const emailVerified =
+    info.email_verified === true || info.email_verified === "true";
+
+  if (!validIssuer || info.aud !== clientId || !emailVerified || !info.sub || !info.email) {
+    throw fail(401, "Google account verification failed.");
+  }
+
+  const normalizedEmail = String(info.email).trim().toLowerCase();
+  const googleId = String(info.sub).trim();
+
+  let user = await User.findOne({ googleId }).select("+googleId");
+  if (!user) {
+    user = await User.findOne({ email: normalizedEmail }).select("+googleId");
+    if (user) {
+      const updates = { googleId };
+      if (!user.avatarUrl && info.picture) updates.avatarUrl = String(info.picture);
+      if (!user.displayName && info.name) updates.displayName = String(info.name).slice(0, 60);
+      user = await User.findByIdAndUpdate(
+        user._id,
+        { $set: updates },
+        { returnDocument: "after" },
+      );
+    } else {
+      const username = await uniqueGoogleUsername(normalizedEmail, info.name);
+      user = await User.create({
+        username,
+        email: normalizedEmail,
+        googleId,
+        displayName: info.name ? String(info.name).slice(0, 60) : "",
+        avatarUrl: info.picture ? String(info.picture) : undefined,
+      });
+    }
+  }
+
   issue(res, user);
   res.json({ data: publicUser(user) });
 });
@@ -84,7 +168,10 @@ auth.post("/change-password", requireUser, async (req, res) => {
   });
   const data = schema.parse(req.body ?? {});
   const user = await User.findById(req.user._id).select("+passwordHash");
-  if (!user || !(await bcrypt.compare(data.currentPassword, user.passwordHash))) {
+  if (!user || !user.passwordHash) {
+    throw fail(400, "This account uses Google Sign-In and does not have a local password yet.");
+  }
+  if (!(await bcrypt.compare(data.currentPassword, user.passwordHash))) {
     throw fail(401, "Current password is incorrect.");
   }
   const passwordHash = await bcrypt.hash(data.newPassword, 12);

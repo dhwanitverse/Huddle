@@ -3,6 +3,7 @@ import { Link, useNavigate, Navigate } from "react-router-dom";
 import { Alert, CircularProgress } from "@mui/material";
 import { Eye, EyeOff, Sun, Moon, ArrowLeft } from "lucide-react";
 import { Brand } from "../components/Identity";
+import GoogleSignInButton from "../components/GoogleSignInButton";
 import { BRAND } from "../config/brand";
 import { api, errorText } from "../services/api";
 import { useSession } from "../context/Session";
@@ -85,6 +86,19 @@ export default function Signup() {
               <h1>Create account</h1>
               <p>Join our 100% free community network.</p>
             </div>
+
+            <GoogleSignInButton
+              text="signup_with"
+              disabled={loading}
+              onSuccess={() => navigate("/feed", { replace: true })}
+              onError={(msg) => setError(msg)}
+            />
+
+            {import.meta.env.VITE_GOOGLE_CLIENT_ID?.trim() && (
+              <div className="auth-or-divider">
+                <span>OR</span>
+              </div>
+            )}
 
             {error && (
               <Alert severity="error" sx={{ mb: 2, borderRadius: "10px" }}>

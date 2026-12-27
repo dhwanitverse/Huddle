@@ -439,3 +439,115 @@ test("forgot password and reset password flow", async () => {
     else process.env.BREVO_SENDER_NAME = prevName;
   }
 });
+
+test("google sign-in creates, links and validates accounts safely", async () => {
+  const originalFetch = globalThis.fetch;
+  const prevClientId = process.env.GOOGLE_CLIENT_ID;
+  const testClientId = "1234567890-huddle.apps.googleusercontent.com";
+  let mockTokenInfo = null;
+
+  globalThis.fetch = async (url, options) => {
+    if (String(url).startsWith("https://oauth2.googleapis.com/tokeninfo")) {
+      if (!mockTokenInfo) {
+        return new Response(JSON.stringify({ error: "invalid_token" }), { status: 400 });
+      }
+      return new Response(JSON.stringify(mockTokenInfo), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+    return originalFetch(url, options);
+  };
+
+  try {
+    // Missing GOOGLE_CLIENT_ID returns 503
+    delete process.env.GOOGLE_CLIENT_ID;
+    await request(app)
+      .post("/api/auth/google")
+      .set(header)
+      .send({ credential: "a".repeat(32) })
+      .expect(503);
+
+    process.env.GOOGLE_CLIENT_ID = testClientId;
+
+    // Invalid token returns 401
+    mockTokenInfo = null;
+    await request(app)
+      .post("/api/auth/google")
+      .set(header)
+      .send({ credential: "b".repeat(32) })
+      .expect(401);
+
+    // Wrong audience returns 401
+    mockTokenInfo = {
+      sub: "google_sub_wrong",
+      aud: "other-app.apps.googleusercontent.com",
+      iss: "https://accounts.google.com",
+      email: "wrong@example.test",
+      email_verified: "true",
+    };
+    await request(app)
+      .post("/api/auth/google")
+      .set(header)
+      .send({ credential: "c".repeat(32) })
+      .expect(401);
+
+    // Valid token creates a new Google-only user and sets HttpOnly cookie
+    mockTokenInfo = {
+      sub: "google_sub_1001",
+      aud: testClientId,
+      iss: "https://accounts.google.com",
+      email: "google.member@example.test",
+      email_verified: "true",
+      name: "Google Member",
+      picture: "https://lh3.googleusercontent.com/example.png",
+    };
+    const gAgent = request.agent(app);
+    const created = await gAgent
+      .post("/api/auth/google")
+      .set(header)
+      .send({ credential: "d".repeat(32) })
+      .expect(200);
+    assert.equal(created.body.data.displayName, "Google Member");
+    await gAgent.get("/api/auth/me").expect(200);
+
+    // Password login on a Google-only account returns 401 cleanly
+    await request(app)
+      .post("/api/auth/login")
+      .set(header)
+      .send({ email: "google.member@example.test", password: "SomePassword123!" })
+      .expect(401);
+
+    // Links to an existing email account without duplicating users
+    const existingCreds = {
+      username: "linkme",
+      email: "linkme@example.test",
+      password: randomBytes(12).toString("hex"),
+    };
+    await request(app).post("/api/auth/register").set(header).send(existingCreds).expect(201);
+    mockTokenInfo = {
+      sub: "google_sub_2002",
+      aud: testClientId,
+      iss: "accounts.google.com",
+      email: existingCreds.email,
+      email_verified: true,
+      name: "Link Me",
+    };
+    const linked = await request(app)
+      .post("/api/auth/google")
+      .set(header)
+      .send({ credential: "e".repeat(32) })
+      .expect(200);
+    assert.equal(linked.body.data.username, "linkme");
+
+    // Still strictly two MongoDB collections
+    const collections = (await mongoose.connection.db.listCollections().toArray())
+      .map((c) => c.name)
+      .sort();
+    assert.deepEqual(collections, ["posts", "users"]);
+  } finally {
+    globalThis.fetch = originalFetch;
+    if (prevClientId === undefined) delete process.env.GOOGLE_CLIENT_ID;
+    else process.env.GOOGLE_CLIENT_ID = prevClientId;
+  }
+});

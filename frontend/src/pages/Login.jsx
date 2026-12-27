@@ -3,6 +3,7 @@ import { Link, useNavigate, Navigate } from "react-router-dom";
 import { Alert, CircularProgress } from "@mui/material";
 import { Eye, EyeOff, Sun, Moon, Sparkles, ArrowLeft } from "lucide-react";
 import { Brand } from "../components/Identity";
+import GoogleSignInButton from "../components/GoogleSignInButton";
 import { BRAND } from "../config/brand";
 import { api, errorText } from "../services/api";
 import { useSession } from "../context/Session";
@@ -79,6 +80,13 @@ export default function Login() {
               <Sparkles size={16} />
               <span>Use demo account ({BRAND.demoEmail})</span>
             </button>
+
+            <GoogleSignInButton
+              text="continue_with"
+              disabled={loading}
+              onSuccess={() => navigate("/feed", { replace: true })}
+              onError={(msg) => setError(msg)}
+            />
 
             <div className="auth-or-divider">
               <span>OR</span>

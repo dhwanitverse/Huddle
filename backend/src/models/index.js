@@ -11,7 +11,8 @@ export const User = model(
     {
       username: { type: String, unique: true, required: true },
       email: { type: String, unique: true, required: true },
-      passwordHash: { type: String, required: true, select: false },
+      passwordHash: { type: String, required: false, select: false },
+      googleId: { type: String, unique: true, sparse: true, select: false },
       sessionVersion: { type: Number, default: 0 },
       resetPasswordTokenHash: { type: String, select: false },
       resetPasswordExpiresAt: { type: Date, select: false },
