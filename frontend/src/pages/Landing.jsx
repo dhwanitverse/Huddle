@@ -75,6 +75,19 @@ const STORY_SCENES = [
   },
 ];
 
+const HERO_GALLERY_IMAGES = [
+  "/hero-staircase.jpg",
+  "/hero-portrait.jpg",
+  "/hero-glass.jpg",
+  "/hero-ceramics.jpg",
+  "/huddle-portrait.jpg",
+  "/hero-flower.jpg",
+  "/hero-cafe.jpg",
+  "/auth-login.jpg",
+  "/auth-signup.jpg",
+  "/auth-signup-people.jpg",
+];
+
 const MINI_SLIDES = [
   { title: "Q1 Design Notes", sub: "Slide 1 of 2 · Swipe preview" },
   { title: "Key Takeaways", sub: "Slide 2 of 2 · Built for PDFs" },
@@ -302,20 +315,7 @@ export default function Landing() {
     const secondary = posts.find((p) => p._id !== photoPost?._id && p.text) || null;
     const bubble = posts.find((p) => p._id !== photoPost?._id && p._id !== secondary?._id) || secondary;
     const editorial = posts.slice(0, 5);
-    const liveImages = posts
-      .map((p) => extractMedia(p))
-      .filter(Boolean);
-    const fallbackImages = [
-      "/huddle-portrait.jpg",
-      "/auth-signup-people.jpg",
-      "/auth-login.jpg",
-      "/auth-signup.jpg",
-    ];
-    const constellationImages = [];
-    for (let i = 0; i < 10; i++) {
-      const src = liveImages[i] || fallbackImages[i % fallbackImages.length];
-      constellationImages.push(src);
-    }
+    const constellationImages = HERO_GALLERY_IMAGES;
     const uniqueAuthors = [];
     const seen = new Set();
     for (const p of posts) {
@@ -431,15 +431,18 @@ export default function Landing() {
           </div>
 
           <div className="hf-cosmos-center">
-            <p className="hf-eyebrow hf-stagger-1">A universe of perspectives</p>
+            <p className="hf-eyebrow hf-stagger-1">The next chapter of social</p>
             <h1 className="hf-hero-title hf-stagger-2">
-              The world is better
+              Different worlds.
               <br />
-              <span className="hf-hero-accent">when we Huddle.</span>
+              Shared moments.
+              <br />
+              <span className="hf-hero-accent">One Huddle.</span>
             </h1>
             <p className="hf-hero-sub hf-stagger-3">
-              Different people. Different perspectives. Endless possibilities. Discover a
-              more human way to experience the internet.
+              The internet is full of people. Huddle is where you find the ones who
+              inspire you. Discover ideas, express yourself and build connections that go
+              beyond the feed.
             </p>
             <div className="hf-hero-ctas hf-stagger-4" style={{ justifyContent: "center" }}>
               <Link to="/signup" className="hf-btn-primary hf-btn-lg">

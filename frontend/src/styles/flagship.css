@@ -25,19 +25,19 @@
 }
 
 [data-theme="dark"] .hf-root {
-  --hf-canvas: #050608;
-  --hf-elevated: #0a0c10;
-  --hf-secondary: #11141a;
-  --hf-text: #f5f7fa;
-  --hf-muted: #9399a6;
-  --hf-accent: #4965ff;
-  --hf-highlight: #91a1ff;
-  --hf-accent-soft: rgba(73, 101, 255, 0.16);
+  --hf-canvas: #030405;
+  --hf-elevated: #080a0e;
+  --hf-secondary: #101319;
+  --hf-text: #f7f8fc;
+  --hf-muted: #969daa;
+  --hf-accent: #4563ff;
+  --hf-highlight: #7890ff;
+  --hf-accent-soft: rgba(69, 99, 255, 0.16);
   --hf-border: rgba(255, 255, 255, 0.08);
   --hf-border-strong: rgba(255, 255, 255, 0.18);
-  --hf-glass: rgba(10, 12, 16, 0.78);
-  --hf-shadow: 0 36px 90px -30px rgba(0, 0, 0, 0.92);
-  --hf-glow: rgba(73, 101, 255, 0.2);
+  --hf-glass: rgba(8, 10, 14, 0.78);
+  --hf-shadow: 0 36px 90px -30px rgba(0, 0, 0, 0.94);
+  --hf-glow: rgba(69, 99, 255, 0.2);
 }
 
 .hf-wrap {
