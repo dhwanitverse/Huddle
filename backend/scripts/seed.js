@@ -1399,7 +1399,7 @@ async function main() {
     process.argv.includes("--allow-remote") ||
     process.env.ALLOW_REMOTE_DEMO_SEED === "true";
 
-  if (!isLocal && !allowRemote) {
+  if ((process.env.NODE_ENV === "production" || !isLocal) && !allowRemote) {
     throw Error(
       "Demo commands require a local Huddle database (or pass --allow-remote / ALLOW_REMOTE_DEMO_SEED=true).",
     );

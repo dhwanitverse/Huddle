@@ -408,7 +408,10 @@ test("forgot password and reset password flow", async () => {
       .set(header)
       .send({ email: credentials.email })
       .expect(200);
-    const expiredToken = sentEmails[1].textContent.match(/token=([a-f0-9]{64})/i)[1];
+    const resetEmails = sentEmails.filter((m) =>
+      String(m.subject || "").toLowerCase().includes("reset"),
+    );
+    const expiredToken = resetEmails.at(-1).textContent.match(/token=([a-f0-9]{64})/i)[1];
     await User.updateOne(
       { email: credentials.email },
       { $set: { resetPasswordExpiresAt: new Date(Date.now() - 1000) } },
