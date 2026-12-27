@@ -285,15 +285,37 @@
 
 @media (max-width: 640px) {
   .hi-hero {
-    min-height: 92svh;
+    min-height: 100svh;
+    padding: 84px 20px 76px;
   }
-  .hi-oc-1,
-  .hi-oc-3,
-  .hi-oc-5,
-  .hi-oc-8,
-  .hi-oc-10,
-  .hi-oc-11 {
-    opacity: 0.25;
+  .hi-orbit-card {
+    opacity: 1 !important;
+    box-shadow: 0 12px 28px -12px rgba(0, 0, 0, 0.55);
+    border-radius: 10px;
+  }
+  .hi-orbit-card img {
+    filter: brightness(0.92) contrast(1.03);
+  }
+  [data-theme="dark"] .hi-orbit-card img {
+    filter: brightness(0.86) contrast(1.04);
+  }
+  /* Top row — cleanly below navbar, above HUDDLE. wordmark */
+  .hi-oc-1 { top: 76px; left: 4%; width: 28%; max-width: 112px; height: 116px; transform: rotate(-7deg); }
+  .hi-oc-3 { top: 68px; left: 50%; width: 27%; max-width: 108px; height: 104px; transform: translateX(-50%) rotate(2deg); }
+  .hi-oc-8 { top: 76px; right: 4%; left: auto; width: 28%; max-width: 112px; height: 116px; transform: rotate(7deg); }
+  /* Bottom row — cleanly below CTAs, above corner toggles */
+  .hi-oc-5 { bottom: 70px; top: auto; left: 4%; width: 28%; max-width: 112px; height: 112px; transform: rotate(6deg); }
+  .hi-oc-10 { bottom: 64px; top: auto; left: 50%; right: auto; width: 27%; max-width: 108px; height: 104px; transform: translateX(-50%) rotate(-3deg); }
+  .hi-oc-11 { bottom: 70px; top: auto; right: 4%; left: auto; width: 28%; max-width: 112px; height: 112px; transform: rotate(-6deg); }
+  .hi-vignette {
+    background: radial-gradient(
+      ellipse 72% 30% at 50% 50%,
+      var(--hi-bg) 0%,
+      transparent 100%
+    );
+  }
+  .hi-wordmark {
+    font-size: clamp(3.1rem, 15vw, 4.4rem);
   }
   .hi-corner-scroll span:first-child {
     display: none;

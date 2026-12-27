@@ -68,36 +68,55 @@ async function sendBrevoEmail({ to, name, subject, textContent, htmlContent }) {
   return { delivered: true, mode: "brevo" };
 }
 
-function brandLogoMarkup({ dark = false } = {}) {
-  const boxBg = dark ? "#141821" : "#0A0C10";
-  const boxBorder = dark ? "1px solid rgba(255,255,255,0.16)" : "none";
-  const wordColor = dark ? "#FFFFFF" : "#0A0C10";
-  const dotColor = dark ? "#7890FF" : "#3454F5";
+function brandLogoMarkup() {
   return `
-    <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="border-collapse:collapse;">
+    <table role="presentation" align="center" cellspacing="0" cellpadding="0" border="0" style="margin:0 auto;border-collapse:collapse;">
       <tr>
-        <td width="34" height="34" align="center" valign="middle" style="width:34px;height:34px;background:${boxBg};border:${boxBorder};border-radius:9px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;font-size:17px;font-weight:800;letter-spacing:-0.04em;color:#FFFFFF;line-height:34px;">
+        <td width="38" height="38" align="center" valign="middle" style="width:38px;height:38px;background:#0A0C10;border-radius:11px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;font-size:19px;font-weight:800;letter-spacing:-0.05em;color:#FFFFFF;line-height:38px;">
           H<span style="color:#4563FF;">.</span>
         </td>
-        <td valign="middle" style="padding-left:10px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;font-size:18px;font-weight:800;letter-spacing:0.08em;color:${wordColor};line-height:1;">
-          HUDDLE<span style="color:${dotColor};">.</span>
+      </tr>
+      <tr>
+        <td align="center" style="padding-top:10px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;font-size:12px;font-weight:800;letter-spacing:0.22em;color:#0A0C10;text-transform:uppercase;">
+          HUDDLE<span style="color:#3454F5;">.</span>
         </td>
       </tr>
     </table>
   `.trim();
 }
 
-function emailFooterMarkup() {
+function emailShell({ preheader, title, bodyHtml, footerNote }) {
   const year = new Date().getFullYear();
   return `
-    <tr>
-      <td style="padding:18px 36px 26px;background:#FAFAFC;border-top:1px solid #ECEEF3;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;">
-        <p style="margin:0;font-size:12px;line-height:1.55;color:#6B7280;">
-          Sent by <strong style="color:#111827;">Huddle.</strong> &middot; A calmer social home for curious minds.<br />
-          &copy; ${year} Huddle. If this wasn&apos;t you, you can safely ignore this message.
-        </p>
-      </td>
-    </tr>
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>${escapeHtml(title)}</title>
+  </head>
+  <body style="margin:0;padding:40px 16px;background:#F4F4F5;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#111113;-webkit-font-smoothing:antialiased;">
+    <div style="display:none;max-height:0;overflow:hidden;opacity:0;">${escapeHtml(preheader)}</div>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:480px;margin:0 auto;background:#FFFFFF;border:1px solid #E4E4E7;border-radius:20px;border-collapse:separate;">
+      <tr>
+        <td align="center" style="padding:36px 32px 16px;">
+          ${brandLogoMarkup()}
+        </td>
+      </tr>
+      <tr>
+        <td style="padding:12px 36px 36px;text-align:center;">
+          ${bodyHtml}
+        </td>
+      </tr>
+      <tr>
+        <td align="center" style="padding:20px 32px 26px;border-top:1px solid #F1F1F3;font-size:11.5px;line-height:1.6;color:#71717A;">
+          ${footerNote}<br />
+          &copy; ${year} Huddle &middot; Made for real conversations.
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
   `.trim();
 }
 
@@ -119,73 +138,34 @@ export async function sendPasswordResetEmail({ to, username, resetUrl }) {
   const safeUsername = escapeHtml(username);
   const safeUrl = escapeHtml(resetUrl);
 
-  const htmlContent = `
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Reset your Huddle password</title>
-  </head>
-  <body style="margin:0;padding:32px 14px;background:#F3F4F8;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#0A0C10;-webkit-font-smoothing:antialiased;">
-    <div style="display:none;max-height:0;overflow:hidden;opacity:0;">
-      Reset your Huddle password. This single-use link expires in 15 minutes.
-    </div>
-    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:560px;margin:0 auto;background:#FFFFFF;border:1px solid #E5E7EE;border-radius:16px;overflow:hidden;border-collapse:separate;">
-      <tr>
-        <td style="padding:26px 36px;border-bottom:1px solid #ECEEF3;">
-          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
-            <tr>
-              <td valign="middle">${brandLogoMarkup({ dark: false })}</td>
-              <td align="right" valign="middle">
-                <span style="display:inline-block;padding:4px 10px;border-radius:999px;background:#EEF2FF;color:#3454F5;font-size:10.5px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;">
-                  Security
-                </span>
-              </td>
-            </tr>
-          </table>
-        </td>
-      </tr>
-      <tr>
-        <td style="padding:36px 36px 32px;">
-          <h1 style="margin:0 0 12px;font-size:26px;font-weight:800;line-height:1.18;letter-spacing:-0.03em;color:#0A0C10;">
-            Reset your password.
-          </h1>
-          <p style="margin:0 0 24px;font-size:15px;line-height:1.65;color:#4B5563;">
-            Hi <strong style="color:#0A0C10;">@${safeUsername}</strong>, we received a request to reset the password on your Huddle account. Click the button below to choose a new password.
-          </p>
-
-          <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:0 0 24px;">
-            <tr>
-              <td style="border-radius:999px;background:#3454F5;">
-                <a href="${safeUrl}" style="display:inline-block;padding:13px 28px;font-size:14.5px;font-weight:600;color:#FFFFFF;text-decoration:none;border-radius:999px;letter-spacing:-0.01em;">
-                  Reset password &rarr;
-                </a>
-              </td>
-            </tr>
-          </table>
-
-          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:0 0 24px;background:#F8F9FC;border:1px solid #E5E7EE;border-radius:10px;">
-            <tr>
-              <td style="padding:12px 16px;font-size:12.5px;line-height:1.5;color:#4B5563;">
-                <strong style="color:#0A0C10;">Single-use link</strong> &middot; Expires in <strong style="color:#3454F5;">15 minutes</strong>. Resetting your password signs out all other active sessions.
-              </td>
-            </tr>
-          </table>
-
-          <p style="margin:0 0 8px;font-size:12px;font-weight:600;letter-spacing:0.04em;text-transform:uppercase;color:#6B7280;">
-            Or copy this link
-          </p>
-          <p style="margin:0;padding:10px 12px;background:#F8F9FC;border:1px solid #ECEEF3;border-radius:8px;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:11.5px;line-height:1.5;word-break:break-all;color:#374151;">
-            <a href="${safeUrl}" style="color:#3454F5;text-decoration:none;">${safeUrl}</a>
-          </p>
-        </td>
-      </tr>
-      ${emailFooterMarkup()}
-    </table>
-  </body>
-</html>
-  `.trim();
+  const htmlContent = emailShell({
+    preheader: "Reset your Huddle password. This single-use link expires in 15 minutes.",
+    title: "Reset your Huddle password",
+    bodyHtml: `
+      <h1 style="margin:0 0 10px;font-size:24px;font-weight:750;line-height:1.2;letter-spacing:-0.03em;color:#0A0C10;">
+        Reset your password
+      </h1>
+      <p style="margin:0 0 26px;font-size:14.5px;line-height:1.65;color:#52525B;">
+        Hi <strong style="color:#0A0C10;">@${safeUsername}</strong>, tap below to choose a new password. This link expires in <strong style="color:#0A0C10;">15 minutes</strong> and works once.
+      </p>
+      <table role="presentation" align="center" cellspacing="0" cellpadding="0" border="0" style="margin:0 auto 24px;">
+        <tr>
+          <td style="border-radius:999px;background:#3454F5;">
+            <a href="${safeUrl}" style="display:inline-block;padding:13px 32px;font-size:14.5px;font-weight:600;color:#FFFFFF;text-decoration:none;border-radius:999px;">
+              Reset password
+            </a>
+          </td>
+        </tr>
+      </table>
+      <p style="margin:0 0 6px;font-size:11.5px;color:#71717A;">
+        Or paste this link into your browser:
+      </p>
+      <p style="margin:0;font-size:11.5px;line-height:1.5;word-break:break-all;">
+        <a href="${safeUrl}" style="color:#3454F5;text-decoration:none;">${safeUrl}</a>
+      </p>
+    `,
+    footerNote: "Didn't request this? You can safely ignore this email — your password stays unchanged.",
+  });
 
   return sendBrevoEmail({ to, name: username, subject, textContent, htmlContent });
 }
@@ -199,19 +179,14 @@ export async function sendWelcomeEmail({ to, username, displayName }) {
   const profileUrl = `${clientUrl}/profile`;
   const greetingName = displayName?.trim() || `@${username}`;
 
-  const subject = "Welcome to Huddle.";
+  const subject = "Welcome to Huddle";
   const textContent = [
     `Welcome to Huddle, ${greetingName}!`,
     "",
     `Your account (@${username}) is ready. We're glad you're here.`,
     "",
-    "Here's what you can do first:",
-    "01. Share your first post with text, photos, videos, or PDF slides",
-    "02. Explore topics and follow conversations from the community",
-    "03. Customize your profile with a photo and 3:1 cover banner",
-    "",
-    `Open your feed: ${feedUrl}`,
-    `Customize your profile: ${profileUrl}`,
+    "Open your feed: " + feedUrl,
+    "Customize your profile: " + profileUrl,
     "",
     "— The Huddle Team",
   ].join("\n");
@@ -221,90 +196,31 @@ export async function sendWelcomeEmail({ to, username, displayName }) {
   const safeFeedUrl = escapeHtml(feedUrl);
   const safeProfileUrl = escapeHtml(profileUrl);
 
-  const htmlContent = `
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Welcome to Huddle</title>
-  </head>
-  <body style="margin:0;padding:32px 14px;background:#F3F4F8;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#0A0C10;-webkit-font-smoothing:antialiased;">
-    <div style="display:none;max-height:0;overflow:hidden;opacity:0;">
-      Your Huddle account @${safeUsername} is ready. Come share what matters.
-    </div>
-    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:560px;margin:0 auto;background:#FFFFFF;border:1px solid #E5E7EE;border-radius:16px;overflow:hidden;border-collapse:separate;">
-      <tr>
-        <td style="padding:32px 36px 34px;background:#0A0C10;background-image:radial-gradient(circle at 88% 12%, rgba(69,99,255,0.34) 0%, rgba(10,12,16,0) 58%);">
-          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin-bottom:28px;">
-            <tr>
-              <td valign="middle">${brandLogoMarkup({ dark: true })}</td>
-              <td align="right" valign="middle">
-                <span style="display:inline-block;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.14);color:#C7D2FE;font-size:10.5px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;">
-                  Welcome
-                </span>
-              </td>
-            </tr>
-          </table>
-          <h1 style="margin:0 0 10px;font-size:30px;font-weight:800;line-height:1.12;letter-spacing:-0.035em;color:#FFFFFF;">
-            Welcome to Huddle,<br />${safeGreeting}<span style="color:#4563FF;">.</span>
-          </h1>
-          <p style="margin:0;font-size:14.5px;line-height:1.55;color:#A1A7B5;">
-            Your space <strong style="color:#FFFFFF;">@${safeUsername}</strong> is live and ready to explore.
-          </p>
-        </td>
-      </tr>
-      <tr>
-        <td style="padding:34px 36px 30px;">
-          <p style="margin:0 0 24px;font-size:15px;line-height:1.65;color:#4B5563;">
-            Huddle is a calmer corner of the internet built for thoughtful conversations, photography, writing, and ideas worth keeping.
-          </p>
-
-          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:0 0 28px;border-top:1px solid #ECEEF3;">
-            <tr>
-              <td width="34" valign="top" style="padding:16px 0;border-bottom:1px solid #ECEEF3;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;font-weight:700;color:#3454F5;">01</td>
-              <td valign="top" style="padding:16px 0;border-bottom:1px solid #ECEEF3;">
-                <strong style="display:block;font-size:14px;color:#0A0C10;margin-bottom:2px;">Share your perspective</strong>
-                <span style="font-size:13px;line-height:1.5;color:#6B7280;">Publish text, crisp photos, short videos, or PDF slide decks straight from the feed.</span>
-              </td>
-            </tr>
-            <tr>
-              <td width="34" valign="top" style="padding:16px 0;border-bottom:1px solid #ECEEF3;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;font-weight:700;color:#3454F5;">02</td>
-              <td valign="top" style="padding:16px 0;border-bottom:1px solid #ECEEF3;">
-                <strong style="display:block;font-size:14px;color:#0A0C10;margin-bottom:2px;">Discover curious minds</strong>
-                <span style="font-size:13px;line-height:1.5;color:#6B7280;">Browse curated topics, follow hashtags, and bookmark the posts that inspire you.</span>
-              </td>
-            </tr>
-            <tr>
-              <td width="34" valign="top" style="padding:16px 0;border-bottom:1px solid #ECEEF3;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;font-weight:700;color:#3454F5;">03</td>
-              <td valign="top" style="padding:16px 0;border-bottom:1px solid #ECEEF3;">
-                <strong style="display:block;font-size:14px;color:#0A0C10;margin-bottom:2px;">Make it yours</strong>
-                <span style="font-size:13px;line-height:1.5;color:#6B7280;">Add a profile photo, write a short bio, and crop a 3:1 cover banner anytime.</span>
-              </td>
-            </tr>
-          </table>
-
-          <table role="presentation" cellspacing="0" cellpadding="0" border="0">
-            <tr>
-              <td style="padding-right:10px;">
-                <a href="${safeFeedUrl}" style="display:inline-block;padding:13px 26px;background:#0A0C10;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:14px;border-radius:999px;letter-spacing:-0.01em;">
-                  Open your feed &rarr;
-                </a>
-              </td>
-              <td>
-                <a href="${safeProfileUrl}" style="display:inline-block;padding:12px 22px;background:#FFFFFF;color:#0A0C10;text-decoration:none;font-weight:600;font-size:14px;border-radius:999px;border:1px solid #D1D5DB;letter-spacing:-0.01em;">
-                  Edit profile
-                </a>
-              </td>
-            </tr>
-          </table>
-        </td>
-      </tr>
-      ${emailFooterMarkup()}
-    </table>
-  </body>
-</html>
-  `.trim();
+  const htmlContent = emailShell({
+    preheader: `Welcome to Huddle, ${greetingName}. Your space @${username} is ready.`,
+    title: "Welcome to Huddle",
+    bodyHtml: `
+      <h1 style="margin:0 0 10px;font-size:26px;font-weight:750;line-height:1.18;letter-spacing:-0.035em;color:#0A0C10;">
+        Hey ${safeGreeting},<br />welcome in.
+      </h1>
+      <p style="margin:0 0 28px;font-size:14.5px;line-height:1.65;color:#52525B;">
+        Your Huddle account <strong style="color:#0A0C10;">@${safeUsername}</strong> is live. Share what you're building, photographing, or thinking about — without the noise.
+      </p>
+      <table role="presentation" align="center" cellspacing="0" cellpadding="0" border="0" style="margin:0 auto 14px;">
+        <tr>
+          <td style="border-radius:999px;background:#0A0C10;">
+            <a href="${safeFeedUrl}" style="display:inline-block;padding:13px 32px;font-size:14.5px;font-weight:600;color:#FFFFFF;text-decoration:none;border-radius:999px;">
+              Open your feed
+            </a>
+          </td>
+        </tr>
+      </table>
+      <p style="margin:0;font-size:13px;">
+        <a href="${safeProfileUrl}" style="color:#3454F5;text-decoration:none;font-weight:600;">Customize your profile &rarr;</a>
+      </p>
+    `,
+    footerNote: `You received this email for your Huddle account (@${safeUsername}).`,
+  });
 
   return sendBrevoEmail({
     to,
