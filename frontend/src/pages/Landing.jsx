@@ -30,6 +30,7 @@ import {
 } from "lucide-react";
 import { Brand, Avatar } from "../components/Identity";
 import ArchitecturalHeader from "../components/ArchitecturalHeader";
+import InfinityHero from "../components/InfinityHero";
 import ExperienceStudio from "../components/ExperienceStudio";
 import { api, ago, imageSrc } from "../services/api";
 import { useSession } from "../context/Session";
@@ -646,54 +647,8 @@ export default function Landing() {
       <ArchitecturalHeader />
 
       <main>
-        {/* Preserved Hero Constellation (10 curated editorial images) */}
-        <section
-          className="hf-cosmos-hero"
-          ref={ecoRef}
-          onMouseMove={handleEcoMove}
-          onMouseLeave={resetEcoMove}
-        >
-          <div className="hf-hero-atmosphere" aria-hidden="true" />
-
-          <div className="hf-cosmos-grid" aria-hidden="true">
-            {HERO_GALLERY_IMAGES.map((src, i) => (
-              <div key={src} className={`hf-cosmos-tile hf-ct-${i + 1}`}>
-                <img src={src} alt="" loading={i < 4 ? "eager" : "lazy"} />
-              </div>
-            ))}
-          </div>
-
-          <div className="hf-cosmos-center">
-            <p className="hf-eyebrow hf-stagger-1">The next chapter of social</p>
-            <h1 className="hf-hero-title hf-stagger-2">
-              Different worlds.
-              <br />
-              Shared moments.
-              <br />
-              <span className="hf-hero-accent">One Huddle.</span>
-            </h1>
-            <p className="hf-hero-sub hf-stagger-3">
-              The internet is full of people. Huddle is where you find the ones who
-              inspire you. Discover ideas, express yourself and build connections that go
-              beyond the feed.
-            </p>
-            <div className="hf-hero-ctas hf-stagger-4" style={{ justifyContent: "center" }}>
-              <Link to="/signup" className="hf-btn-primary hf-btn-lg">
-                <span>Find your people</span>
-                <ArrowRight size={17} />
-              </Link>
-              <Link to="/feed" className="hf-btn-outline">
-                Enter the community
-              </Link>
-            </div>
-          </div>
-
-          <div className="hf-cosmos-strip" aria-hidden="true">
-            {HERO_GALLERY_IMAGES.slice(0, 6).map((src) => (
-              <img key={src} src={src} alt="" loading="lazy" />
-            ))}
-          </div>
-        </section>
+        {/* Project Infinity — The Living Social Canvas Hero */}
+        <InfinityHero stats={stats} authors={curated.uniqueAuthors} />
 
         {/* Live Community Pulse */}
         {stats && (
