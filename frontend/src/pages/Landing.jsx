@@ -29,6 +29,7 @@ import {
   Send,
 } from "lucide-react";
 import { Brand, Avatar } from "../components/Identity";
+import AdaptiveNavbar from "../components/AdaptiveNavbar";
 import ExperienceStudio from "../components/ExperienceStudio";
 import { api, ago, imageSrc } from "../services/api";
 import { useSession } from "../context/Session";
@@ -641,73 +642,8 @@ export default function Landing() {
 
   return (
     <div className="hf-root" id="top">
-      {/* Advanced Floating Navigation */}
-      <header className={`hf-nav-shell ${scrolled ? "is-scrolled" : ""}`}>
-        <div className="hf-nav-bar">
-          <Brand to="/" />
-
-          <nav className="hf-nav-links" aria-label="Main navigation">
-            {[
-              { id: "community", label: "Community" },
-              { id: "experience", label: "Experience" },
-              { id: "discover", label: "Discover" },
-            ].map((item) => (
-              <a
-                key={item.id}
-                href={`#${item.id}`}
-                className={activeNav === item.id && scrolled ? "is-active" : ""}
-              >
-                {item.label}
-              </a>
-            ))}
-          </nav>
-
-          <div className="hf-nav-actions">
-            <button
-              type="button"
-              className="hf-icon-btn"
-              onClick={toggleTheme}
-              aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-            >
-              {theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}
-            </button>
-            <Link to="/login" className="hf-btn-text">
-              Sign in
-            </Link>
-            <Link to="/signup" className="hf-btn-primary">
-              Join Huddle
-            </Link>
-            <button
-              type="button"
-              className="hf-icon-btn hf-mobile-btn"
-              onClick={() => setMenuOpen((v) => !v)}
-              aria-label={menuOpen ? "Close menu" : "Open menu"}
-              aria-expanded={menuOpen}
-            >
-              {menuOpen ? <X size={18} /> : <Menu size={18} />}
-            </button>
-          </div>
-
-          <span
-            className="hf-nav-progress"
-            style={{ transform: `scaleX(${scrollProgress})` }}
-            aria-hidden="true"
-          />
-        </div>
-
-        <div className={`hf-mobile-overlay ${menuOpen ? "is-open" : ""}`} role="dialog" aria-modal="true" aria-label="Mobile navigation">
-          <div className="hf-mobile-overlay-links">
-            <a href="#community" onClick={closeMenu}>Community</a>
-            <a href="#experience" onClick={closeMenu}>Experience</a>
-            <a href="#discover" onClick={closeMenu}>Discover</a>
-            <Link to="/feed" onClick={closeMenu}>Explore feed</Link>
-          </div>
-          <div className="hf-mobile-overlay-cta">
-            <Link to="/login" className="hf-btn-outline" onClick={closeMenu}>Sign in</Link>
-            <Link to="/signup" className="hf-btn-primary hf-btn-lg" onClick={closeMenu}>Join Huddle</Link>
-          </div>
-        </div>
-      </header>
+      {/* Huddle Adaptive Navigation Dock */}
+      <AdaptiveNavbar />
 
       <main>
         {/* Preserved Hero Constellation (10 curated editorial images) */}
