@@ -29,6 +29,7 @@ import {
   Send,
 } from "lucide-react";
 import { Brand, Avatar } from "../components/Identity";
+import ExperienceStudio from "../components/ExperienceStudio";
 import { api, ago, imageSrc } from "../services/api";
 import { useSession } from "../context/Session";
 import "../styles/flagship.css";
@@ -907,84 +908,8 @@ export default function Landing() {
           </div>
         </section>
 
-        {/* 04 — The Huddle Product Theater */}
-        <section className="hf-section hf-section-elevated" id="experience">
-          <div className="hf-wrap">
-            <Reveal className="hf-sec-head">
-              <p className="hf-eyebrow" style={{ marginBottom: 14 }}>Product theater</p>
-              <h2>Meet a different kind of social.</h2>
-              <p>Designed for expression, discovery and meaningful connection.</p>
-            </Reveal>
-
-            <div className="hf-pt-shell">
-              <div className="hf-pt-rail" role="tablist" aria-label="Product scenes">
-                {STORY_SCENES.map((s, idx) => (
-                  <button
-                    key={s.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={activeScene === idx}
-                    className={`hf-pt-step ${activeScene === idx ? "is-active" : ""}`}
-                    onClick={() => setActiveScene(idx)}
-                  >
-                    <span className="hf-pt-step-num">{s.num}</span>
-                    <strong>{s.title}</strong>
-                    <p>{s.desc}</p>
-                  </button>
-                ))}
-              </div>
-
-              <div className="hf-story-stage-wrap">
-                <div className="hf-pt-window">
-                  <div className="hf-pt-chrome">
-                    <div className="hf-pt-dots" aria-hidden="true">
-                      <span />
-                      <span />
-                      <span />
-                    </div>
-                    <span className="hf-pt-url">
-                      huddle.app/{["compose", "feed", "chat", "profile"][activeScene]}
-                    </span>
-                    <span className="hf-pt-tag">
-                      {activeScene === 1 && curated.photoPost
-                        ? "Live feed sample"
-                        : "Interactive demo"}
-                    </span>
-                  </div>
-
-                  <div className="hf-pt-body">
-                    <div className="hf-pt-sidebar" aria-label="App window navigation">
-                      <div className="hf-pt-logo-mini">
-                        H<span>.</span>
-                      </div>
-                      {[
-                        { idx: 0, label: "Compose", Icon: SquarePen },
-                        { idx: 1, label: "Feed", Icon: Home },
-                        { idx: 1, label: "Explore", Icon: Compass },
-                        { idx: 2, label: "Chat", Icon: MessageCircle },
-                        { idx: 3, label: "Profile", Icon: UserRound },
-                      ].map(({ idx, label, Icon }) => (
-                        <button
-                          key={label}
-                          type="button"
-                          className={`hf-pt-nav-icon ${activeScene === idx && label !== "Explore" ? "is-active" : ""}`}
-                          aria-label={`Show ${label} scene`}
-                          onClick={() => setActiveScene(idx)}
-                        >
-                          <Icon size={17} />
-                        </button>
-                      ))}
-                    </div>
-
-                    <div className="hf-pt-stage">
-                      <TheaterVisual scene={activeScene} samplePost={curated.photoPost} />
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
+        {/* 04 — The Huddle Experience Studio */}
+        <ExperienceStudio posts={posts} />
 
         {/* 05 — The Interactive Feature Lab */}
         <section className="hf-section">
