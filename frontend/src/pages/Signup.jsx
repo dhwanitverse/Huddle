@@ -180,7 +180,18 @@ export default function Signup() {
 
         <aside className="auth-right-col" aria-label="Designer working on her sketchbook in a sunlit studio">
           <div className="auth-photo-scrim" />
-          <div className="auth-photo-bottom"><h2>Find your creative community.</h2></div>
+          <div className="auth-photo-bottom">
+            <span className="auth-photo-eyebrow">Join Huddle</span>
+            <h2>Find your creative community.</h2>
+            <p className="auth-photo-sub">
+              Publish posts, follow curated topics, customize your profile, and connect directly with builders.
+            </p>
+            <div className="auth-photo-tags">
+              <span>Free Forever</span>
+              <span>21+ Topics</span>
+              <span>Instant Feed</span>
+            </div>
+          </div>
         </aside>
       </div>
     </div>

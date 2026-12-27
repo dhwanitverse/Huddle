@@ -148,7 +148,18 @@ export default function Login() {
 
         <aside className="auth-right-col" aria-label="Designer working on her sketchbook in a sunlit studio">
           <div className="auth-photo-scrim" />
-          <div className="auth-photo-bottom"><h2>Pick up the conversation.</h2></div>
+          <div className="auth-photo-bottom">
+            <span className="auth-photo-eyebrow">Huddle Community</span>
+            <h2>Pick up the conversation.</h2>
+            <p className="auth-photo-sub">
+              Share ideas, photos, short videos, and PDF slides in one calm, focused feed.
+            </p>
+            <div className="auth-photo-tags">
+              <span>Photos &amp; Video</span>
+              <span>PDF Slides</span>
+              <span>Direct Chat</span>
+            </div>
+          </div>
         </aside>
       </div>
     </div>

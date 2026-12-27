@@ -147,7 +147,15 @@ export default function ForgotPassword() {
         >
           <div className="auth-photo-scrim" />
           <div className="auth-photo-bottom">
+            <span className="auth-photo-eyebrow">Account Recovery</span>
             <h2>Pick up the conversation.</h2>
+            <p className="auth-photo-sub">
+              Secure, single-use reset links delivered straight to your inbox — expiring in 15 minutes.
+            </p>
+            <div className="auth-photo-tags">
+              <span>Encrypted Tokens</span>
+              <span>15-Min Expiry</span>
+            </div>
           </div>
         </aside>
       </div>

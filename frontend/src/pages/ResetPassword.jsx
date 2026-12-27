@@ -261,7 +261,15 @@ export default function ResetPassword() {
         >
           <div className="auth-photo-scrim" />
           <div className="auth-photo-bottom">
+            <span className="auth-photo-eyebrow">Account Security</span>
             <h2>Pick up the conversation.</h2>
+            <p className="auth-photo-sub">
+              Choose a strong password to keep your Huddle account and conversations protected.
+            </p>
+            <div className="auth-photo-tags">
+              <span>Session Protection</span>
+              <span>Safe &amp; Private</span>
+            </div>
           </div>
         </aside>
       </div>
