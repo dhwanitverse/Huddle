@@ -74,7 +74,8 @@ export default function GoogleSignInButton({
           theme: theme === "dark" ? "filled_black" : "outline",
           size: "large",
           text,
-          shape: "rectangular",
+          shape: "pill",
+          logo_alignment: "center",
           width,
         });
       })

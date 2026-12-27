@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Link, useNavigate, Navigate } from "react-router-dom";
 import { Alert, CircularProgress } from "@mui/material";
-import { Eye, EyeOff, Sun, Moon, Sparkles, ArrowLeft } from "lucide-react";
+import { Eye, EyeOff, Sun, Moon, ArrowLeft } from "lucide-react";
 import { Brand } from "../components/Identity";
 import GoogleSignInButton from "../components/GoogleSignInButton";
 import { BRAND } from "../config/brand";
@@ -43,12 +43,6 @@ export default function Login() {
     }
   }
 
-  function fillDemo(e) {
-    setEmail(BRAND.demoEmail);
-    setPassword(BRAND.demoPassword);
-    return handleSubmit(e, { email: BRAND.demoEmail, password: BRAND.demoPassword });
-  }
-
   return (
     <div className="auth-stage">
       <div className="auth-card-frame">
@@ -72,15 +66,6 @@ export default function Login() {
               <p>Welcome back to {BRAND.name}&apos;s free community network.</p>
             </div>
 
-            <button
-              type="button"
-              className="auth-outline-cta"
-              disabled={loading} onClick={fillDemo}
-            >
-              <Sparkles size={16} />
-              <span>Use demo account ({BRAND.demoEmail})</span>
-            </button>
-
             <GoogleSignInButton
               text="continue_with"
               disabled={loading}
@@ -88,9 +73,11 @@ export default function Login() {
               onError={(msg) => setError(msg)}
             />
 
-            <div className="auth-or-divider">
-              <span>OR</span>
-            </div>
+            {import.meta.env.VITE_GOOGLE_CLIENT_ID?.trim() && (
+              <div className="auth-or-divider">
+                <span>OR</span>
+              </div>
+            )}
 
             {error && (
               <Alert severity="error" sx={{ mb: 2, borderRadius: "10px" }}>
