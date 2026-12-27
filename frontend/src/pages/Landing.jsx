@@ -243,6 +243,7 @@ export default function Landing() {
   const [activeScene, setActiveScene] = useState(0);
   const [miniSlide, setMiniSlide] = useState(0);
   const [savedDemo, setSavedDemo] = useState(false);
+  const [activeTab, setActiveTab] = useState("For You");
 
   const ecoRef = useRef(null);
   const stepRefs = useRef([]);
@@ -301,6 +302,20 @@ export default function Landing() {
     const secondary = posts.find((p) => p._id !== photoPost?._id && p.text) || null;
     const bubble = posts.find((p) => p._id !== photoPost?._id && p._id !== secondary?._id) || secondary;
     const editorial = posts.slice(0, 5);
+    const liveImages = posts
+      .map((p) => extractMedia(p))
+      .filter(Boolean);
+    const fallbackImages = [
+      "/huddle-portrait.jpg",
+      "/auth-signup-people.jpg",
+      "/auth-login.jpg",
+      "/auth-signup.jpg",
+    ];
+    const constellationImages = [];
+    for (let i = 0; i < 10; i++) {
+      const src = liveImages[i] || fallbackImages[i % fallbackImages.length];
+      constellationImages.push(src);
+    }
     const uniqueAuthors = [];
     const seen = new Set();
     for (const p of posts) {
@@ -310,8 +325,15 @@ export default function Landing() {
       }
       if (uniqueAuthors.length >= 6) break;
     }
-    return { photoPost, secondary, bubble, editorial, uniqueAuthors };
+    return { photoPost, secondary, bubble, editorial, constellationImages, uniqueAuthors };
   }, [posts]);
+
+  const filteredPosts = useMemo(() => {
+    if (activeTab === "For You") return curated.editorial;
+    const key = activeTab.toLowerCase();
+    const matched = posts.filter((p) => (p.text || "").toLowerCase().includes(key));
+    return matched.length > 0 ? matched.slice(0, 5) : curated.editorial;
+  }, [activeTab, posts, curated.editorial]);
 
   const handleEcoMove = (e) => {
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
@@ -391,134 +413,49 @@ export default function Landing() {
       </header>
 
       <main>
-        {/* 04 — Cinematic Hero */}
-        <section className="hf-hero">
+        {/* 06 — Cosmos-Inspired Spatial Constellation Hero */}
+        <section
+          className="hf-cosmos-hero"
+          ref={ecoRef}
+          onMouseMove={handleEcoMove}
+          onMouseLeave={resetEcoMove}
+        >
           <div className="hf-hero-atmosphere" aria-hidden="true" />
-          <div className="hf-wrap hf-hero-grid">
-            <div>
-              <p className="hf-eyebrow hf-stagger-1">The human side of the internet</p>
-              <h1 className="hf-hero-title hf-stagger-2">
-                Different minds.
-                <br />
-                Infinite perspectives.
-                <br />
-                <span className="hf-hero-accent">One Huddle.</span>
-              </h1>
-              <p className="hf-hero-sub hf-stagger-3">
-                A new space for the things you love, the ideas you believe in, and the
-                people you haven&apos;t met yet.
-              </p>
-              <div className="hf-hero-ctas hf-stagger-4">
-                <Link to="/signup" className="hf-btn-primary hf-btn-lg">
-                  <span>Find your people</span>
-                  <ArrowRight size={17} />
-                </Link>
-                <Link to="/feed" className="hf-btn-outline">
-                  Discover Huddle
-                </Link>
+
+          <div className="hf-cosmos-grid" aria-hidden="true">
+            {curated.constellationImages.map((src, i) => (
+              <div key={i} className={`hf-cosmos-tile hf-ct-${i + 1}`}>
+                <img src={src} alt="" loading={i < 4 ? "eager" : "lazy"} />
               </div>
+            ))}
+          </div>
+
+          <div className="hf-cosmos-center">
+            <p className="hf-eyebrow hf-stagger-1">A universe of perspectives</p>
+            <h1 className="hf-hero-title hf-stagger-2">
+              The world is better
+              <br />
+              <span className="hf-hero-accent">when we Huddle.</span>
+            </h1>
+            <p className="hf-hero-sub hf-stagger-3">
+              Different people. Different perspectives. Endless possibilities. Discover a
+              more human way to experience the internet.
+            </p>
+            <div className="hf-hero-ctas hf-stagger-4" style={{ justifyContent: "center" }}>
+              <Link to="/signup" className="hf-btn-primary hf-btn-lg">
+                <span>Find your people</span>
+                <ArrowRight size={17} />
+              </Link>
+              <Link to="/feed" className="hf-btn-outline">
+                Enter the community
+              </Link>
             </div>
+          </div>
 
-            <div
-              className="hf-ecosystem hf-stagger-3"
-              ref={ecoRef}
-              onMouseMove={handleEcoMove}
-              onMouseLeave={resetEcoMove}
-              aria-label="Interactive Huddle community ecosystem preview"
-            >
-              <svg className="hf-eco-lines" viewBox="0 0 560 480" aria-hidden="true">
-                <path d="M 110 110 Q 220 140 270 210" />
-                <path d="M 430 95 Q 360 155 310 215" />
-                <path d="M 120 390 Q 210 340 265 290" />
-              </svg>
-
-              {curated.photoPost ? (
-                <>
-                  {curated.secondary && (
-                    <article className="hf-eco-node hf-eco-secondary" aria-hidden="true">
-                      <div className="hf-person-row">
-                        <Avatar
-                          name={curated.secondary.authorUsername}
-                          size={28}
-                          src={curated.secondary.authorAvatarUrl}
-                        />
-                        <div className="hf-person-meta">
-                          <strong>@{curated.secondary.authorUsername}</strong>
-                          <span>{ago(curated.secondary.createdAt)}</span>
-                        </div>
-                      </div>
-                      <p className="hf-node-text">{curated.secondary.text}</p>
-                    </article>
-                  )}
-
-                  <article className="hf-eco-node hf-eco-primary">
-                    <div className="hf-person-row">
-                      <Avatar
-                        name={curated.photoPost.authorUsername}
-                        size={36}
-                        src={curated.photoPost.authorAvatarUrl}
-                      />
-                      <div className="hf-person-meta">
-                        <strong>@{curated.photoPost.authorUsername}</strong>
-                        <span>{ago(curated.photoPost.createdAt)}</span>
-                      </div>
-                    </div>
-                    {curated.photoPost.text && (
-                      <p className="hf-node-text">{curated.photoPost.text}</p>
-                    )}
-                    {extractMedia(curated.photoPost) && (
-                      <img
-                        src={extractMedia(curated.photoPost)}
-                        alt={`Shared by @${curated.photoPost.authorUsername}`}
-                        className="hf-eco-img"
-                        loading="eager"
-                      />
-                    )}
-                    <div className="hf-node-foot">
-                      <span><Heart size={14} /> {curated.photoPost.likeCount ?? 0}</span>
-                      <span><MessageCircle size={14} /> {curated.photoPost.commentCount ?? 0}</span>
-                      <span><Bookmark size={14} /> Save</span>
-                    </div>
-                  </article>
-
-                  <div className="hf-eco-node hf-eco-reaction" aria-hidden="true">
-                    <Heart size={14} fill="currentColor" />
-                    <span>Live community activity</span>
-                  </div>
-
-                  {curated.bubble && (
-                    <div className="hf-eco-node hf-eco-bubble" aria-hidden="true">
-                      <div className="hf-person-row">
-                        <Avatar
-                          name={curated.bubble.authorUsername}
-                          size={24}
-                          src={curated.bubble.authorAvatarUrl}
-                        />
-                        <div className="hf-person-meta">
-                          <strong>@{curated.bubble.authorUsername}</strong>
-                          <span>Joined the conversation</span>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  <span className="hf-eco-caption">Real public posts from Huddle</span>
-                </>
-              ) : (
-                <div className="hf-eco-node hf-eco-primary">
-                  <div className="hf-person-row">
-                    <Avatar name="Huddle" size={36} />
-                    <div className="hf-person-meta">
-                      <strong>Huddle</strong>
-                      <span>Illustrative preview</span>
-                    </div>
-                  </div>
-                  <p className="hf-node-text">
-                    Share thoughts, photography, videos and PDF slide decks in one human-centered community feed.
-                  </p>
-                </div>
-              )}
-            </div>
+          <div className="hf-cosmos-strip" aria-hidden="true">
+            {curated.constellationImages.slice(0, 6).map((src, i) => (
+              <img key={i} src={src} alt="" loading="lazy" />
+            ))}
           </div>
         </section>
 
@@ -570,13 +507,28 @@ export default function Landing() {
         <section className="hf-section" id="community">
           <div className="hf-wrap">
             <Reveal className="hf-sec-head is-wide">
-              <p className="hf-eyebrow" style={{ marginBottom: 14 }}>The community is alive</p>
-              <h2>See the world differently.</h2>
+              <p className="hf-eyebrow" style={{ marginBottom: 14 }}>The world inside Huddle</p>
+              <h2>Follow your curiosity.</h2>
               <p>
-                Every person brings a different perspective. Discover the stories, ideas
-                and conversations that make Huddle worth exploring.
+                Every person brings a different perspective. Switch categories to explore
+                real public posts from the Huddle community.
               </p>
             </Reveal>
+
+            <div className="hf-tabs-row" role="tablist" aria-label="Filter community preview">
+              {["For You", "Technology", "AI", "Design", "Photography", "Web"].map((tab) => (
+                <button
+                  key={tab}
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === tab}
+                  className={`hf-tab-btn ${activeTab === tab ? "is-active" : ""}`}
+                  onClick={() => setActiveTab(tab)}
+                >
+                  {tab === "Web" ? "Development" : tab}
+                </button>
+              ))}
+            </div>
 
             <div className="hf-editorial-grid">
               {loading ? (
@@ -589,12 +541,12 @@ export default function Landing() {
                 <div className="hf-empty-state">
                   Could not load community posts right now. Open the feed to try again.
                 </div>
-              ) : curated.editorial.length === 0 ? (
+              ) : filteredPosts.length === 0 ? (
                 <div className="hf-empty-state">
                   No public posts yet. Be the first person to share something on Huddle.
                 </div>
               ) : (
-                curated.editorial.map((post, idx) => {
+                filteredPosts.map((post, idx) => {
                   const media = extractMedia(post);
                   const cls =
                     idx === 0
@@ -967,7 +919,7 @@ export default function Landing() {
           </div>
 
           <div className="hf-footer-mega" aria-hidden="true">
-            Huddle.
+            HUDDLE<span>.</span>
           </div>
         </div>
       </footer>
