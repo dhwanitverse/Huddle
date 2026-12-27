@@ -1229,7 +1229,7 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  padding: 120px 24px 96px;
+  padding: 128px 24px 124px;
   --px: 0px;
   --py: 0px;
 }
@@ -1282,16 +1282,16 @@
   display: block;
 }
 
-.hf-ct-1 { top: 4%; left: 3%; width: 150px; height: 112px; transform: translate(calc(var(--px) * -0.9), calc(var(--py) * -0.8)); }
-.hf-ct-2 { top: 10%; left: 22%; width: 118px; height: 148px; transform: translate(calc(var(--px) * 0.6), calc(var(--py) * -0.5)); }
-.hf-ct-3 { top: 5%; right: 22%; width: 122px; height: 144px; transform: translate(calc(var(--px) * -0.5), calc(var(--py) * 0.6)); }
-.hf-ct-4 { top: 3%; right: 2.5%; width: 162px; height: 116px; transform: translate(calc(var(--px) * 0.9), calc(var(--py) * -0.7)); }
-.hf-ct-5 { top: 38%; left: 1.5%; width: 132px; height: 168px; transform: translate(calc(var(--px) * 1.1), calc(var(--py) * 0.4)); }
-.hf-ct-6 { top: 36%; right: 1.5%; width: 136px; height: 164px; transform: translate(calc(var(--px) * -1.0), calc(var(--py) * 0.5)); }
-.hf-ct-7 { bottom: 6%; left: 5%; width: 146px; height: 122px; transform: translate(calc(var(--px) * -0.7), calc(var(--py) * 0.9)); }
-.hf-ct-8 { bottom: 3%; left: 24%; width: 124px; height: 134px; transform: translate(calc(var(--px) * 0.5), calc(var(--py) * 0.6)); }
-.hf-ct-9 { bottom: 4%; right: 24%; width: 128px; height: 124px; transform: translate(calc(var(--px) * -0.6), calc(var(--py) * -0.5)); }
-.hf-ct-10 { bottom: 6%; right: 4%; width: 158px; height: 126px; transform: translate(calc(var(--px) * 0.8), calc(var(--py) * 0.8)); }
+.hf-ct-1 { top: 88px; left: 2.5%; width: 146px; height: 108px; transform: translate(calc(var(--px) * -0.9), calc(var(--py) * -0.8)); }
+.hf-ct-2 { top: 102px; left: 16.5%; width: 104px; height: 130px; transform: translate(calc(var(--px) * 0.6), calc(var(--py) * -0.5)); }
+.hf-ct-3 { top: 96px; right: 16.5%; width: 108px; height: 130px; transform: translate(calc(var(--px) * -0.5), calc(var(--py) * 0.6)); }
+.hf-ct-4 { top: 88px; right: 2.5%; width: 152px; height: 108px; transform: translate(calc(var(--px) * 0.9), calc(var(--py) * -0.7)); }
+.hf-ct-5 { top: 41%; left: 1.5%; width: 126px; height: 158px; transform: translate(calc(var(--px) * 1.1), calc(var(--py) * 0.4)); }
+.hf-ct-6 { top: 39%; right: 1.5%; width: 130px; height: 154px; transform: translate(calc(var(--px) * -1.0), calc(var(--py) * 0.5)); }
+.hf-ct-7 { bottom: 32px; left: 3%; width: 142px; height: 108px; transform: translate(calc(var(--px) * -0.7), calc(var(--py) * 0.9)); }
+.hf-ct-8 { bottom: 26px; left: 18%; width: 112px; height: 96px; transform: translate(calc(var(--px) * 0.5), calc(var(--py) * 0.6)); }
+.hf-ct-9 { bottom: 26px; right: 18%; width: 114px; height: 96px; transform: translate(calc(var(--px) * -0.6), calc(var(--py) * -0.5)); }
+.hf-ct-10 { bottom: 32px; right: 3%; width: 148px; height: 110px; transform: translate(calc(var(--px) * 0.8), calc(var(--py) * 0.8)); }
 
 .hf-cosmos-strip {
   display: none;

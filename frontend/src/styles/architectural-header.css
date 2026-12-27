@@ -32,14 +32,14 @@
   right: 0;
   z-index: 90;
   width: 100%;
-  background: var(--hah-bg);
+  background: transparent;
   color: var(--hah-text);
   border-bottom: 1px solid transparent;
-  transition: background-color 0.22s ease, border-color 0.22s ease;
+  transition: background-color 0.24s ease, border-color 0.24s ease, backdrop-filter 0.24s ease;
 }
 
 [data-theme="dark"] .hah-header {
-  --hah-bg: #08090b;
+  --hah-bg: rgba(8, 9, 11, 0.9);
   --hah-text: #f5f7fa;
   --hah-muted: #b4b9c4;
   --hah-border: rgba(255, 255, 255, 0.08);
@@ -48,7 +48,10 @@
 }
 
 .hah-header.is-scrolled {
+  background: var(--hah-bg);
   border-bottom-color: var(--hah-border);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
 }
 
 .hah-row {
