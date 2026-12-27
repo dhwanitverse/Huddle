@@ -75,6 +75,14 @@ auth.post("/login", limit, async (req, res) => {
     throw fail(401, "Email or password is incorrect.");
   }
   issue(res, user);
+  sendWelcomeEmail({
+    to: user.email,
+    username: user.username,
+    displayName: user.displayName,
+    skipDedup: true,
+  }).catch((err) => {
+    console.warn("[Huddle Email] Welcome email skipped:", err.message);
+  });
   res.json({ data: publicUser(user) });
 });
 
@@ -190,13 +198,6 @@ auth.post("/google", limit, async (req, res) => {
         displayName: googleName,
         avatarUrl: googlePicture || undefined,
       });
-      sendWelcomeEmail({
-        to: normalizedEmail,
-        username,
-        displayName: user.displayName,
-      }).catch((err) => {
-        console.warn("[Huddle Email] Welcome email skipped:", err.message);
-      });
     }
   } else {
     const updates = {};
@@ -218,6 +219,14 @@ auth.post("/google", limit, async (req, res) => {
   }
 
   issue(res, user);
+  sendWelcomeEmail({
+    to: user.email,
+    username: user.username,
+    displayName: user.displayName,
+    skipDedup: true,
+  }).catch((err) => {
+    console.warn("[Huddle Email] Welcome email skipped:", err.message);
+  });
   res.json({ data: publicUser(user) });
 });
 auth.get("/me", requireUser, (req, res) =>
