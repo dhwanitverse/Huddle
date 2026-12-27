@@ -822,6 +822,62 @@ button {
   gap: 8px;
 }
 
+.auth-slide-frame {
+  grid-template-columns: 1fr 1fr;
+  overflow: hidden;
+}
+
+.auth-slide-form,
+.auth-slide-photo {
+  transition:
+    transform 0.62s cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.auth-slide-frame.is-signup .auth-slide-form {
+  transform: translateX(calc(100% + 16px));
+}
+
+.auth-slide-frame.is-signup .auth-slide-photo {
+  transform: translateX(calc(-100% - 16px));
+  border-radius: 16px 48px 16px 48px;
+}
+
+.auth-slide-fade {
+  animation: authFadeIn 0.38s ease both;
+}
+
+@keyframes authFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 768px) {
+  .auth-slide-frame {
+    grid-template-columns: 1fr;
+  }
+  .auth-slide-frame.is-signup .auth-slide-form,
+  .auth-slide-frame.is-signup .auth-slide-photo {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-slide-form,
+  .auth-slide-photo,
+  .auth-slide-fade {
+    transition: none;
+    animation: none;
+  }
+}
+
 .auth-photo-tags span {
   padding: 5px 11px;
   border-radius: 999px;
@@ -925,5 +981,6 @@ button {
 
 @media (min-width: 701px) and (max-width: 900px) {
   .auth-card-frame { grid-template-columns: minmax(0,1.1fr) minmax(0,.9fr); }
+  .auth-card-frame.auth-slide-frame { grid-template-columns: 1fr 1fr; }
   .auth-right-col { display: flex; padding: 20px; }
 }

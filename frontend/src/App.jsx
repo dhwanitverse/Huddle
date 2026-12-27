@@ -33,8 +33,7 @@ import RightSidebar from "./components/RightSidebar";
 import { useSession } from "./context/Session";
 import { api, ago, errorText } from "./services/api";
 import Landing from "./pages/Landing";
-import Login from "./pages/Login";
-import Signup from "./pages/Signup";
+import AuthSlide from "./pages/AuthSlide";
 import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
 import Feed from "./pages/Feed";
@@ -456,8 +455,8 @@ export default function App() {
   return (
     <Routes>
       <Route path="/" element={<Landing />} />
-      <Route path="/login" element={<Login />} />
-      <Route path="/signup" element={<Signup />} />
+      <Route path="/login" element={<AuthSlide />} />
+      <Route path="/signup" element={<AuthSlide />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/reset-password" element={<ResetPassword />} />
       <Route
