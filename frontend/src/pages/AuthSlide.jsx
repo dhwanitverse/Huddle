@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Link, useNavigate, useLocation, Navigate } from "react-router-dom";
 import { Alert, CircularProgress } from "@mui/material";
-import { Eye, EyeOff, Sun, Moon, ArrowLeft } from "lucide-react";
+import { Eye, EyeOff, ArrowLeft } from "lucide-react";
 import { Brand } from "../components/Identity";
 import GoogleSignInButton from "../components/GoogleSignInButton";
 import { BRAND } from "../config/brand";
@@ -285,7 +285,7 @@ function SignupForm({ onSwitch }) {
 }
 
 export default function AuthSlide() {
-  const { user, ready, theme, toggleTheme } = useSession();
+  const { user, ready } = useSession();
   const location = useLocation();
   const isSignup = location.pathname === "/signup";
 
@@ -300,18 +300,6 @@ export default function AuthSlide() {
         <div className="auth-left-col auth-slide-form">
           <div className="auth-top-bar">
             <Brand to="/" />
-            <button
-              type="button"
-              className="auth-icon-btn"
-              onClick={toggleTheme}
-              aria-label={
-                theme === "dark"
-                  ? "Switch to day mode"
-                  : "Switch to night mode"
-              }
-            >
-              {theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}
-            </button>
           </div>
 
           <div key={isSignup ? "signup" : "login"} className="auth-slide-fade">

@@ -1,14 +1,14 @@
 import React, { useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { Alert, CircularProgress } from "@mui/material";
-import { Sun, Moon, ArrowLeft, MailCheck } from "lucide-react";
+import { ArrowLeft, MailCheck } from "lucide-react";
 import { Brand } from "../components/Identity";
 import { BRAND } from "../config/brand";
 import { api, errorText } from "../services/api";
 import { useSession } from "../context/Session";
 
 export default function ForgotPassword() {
-  const { user, ready, theme, toggleTheme } = useSession();
+  const { user, ready } = useSession();
 
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
@@ -49,18 +49,6 @@ export default function ForgotPassword() {
         <div className="auth-left-col">
           <div className="auth-top-bar">
             <Brand to="/" />
-            <button
-              type="button"
-              className="auth-icon-btn"
-              onClick={toggleTheme}
-              aria-label={
-                theme === "dark"
-                  ? "Switch to day mode"
-                  : "Switch to night mode"
-              }
-            >
-              {theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}
-            </button>
           </div>
 
           <div className="auth-form-inner">

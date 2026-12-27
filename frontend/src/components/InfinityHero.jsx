@@ -13,17 +13,17 @@ const ROLES = [
 ];
 
 const ORBIT_IMAGES = [
-  { src: "/auth-signup-people.jpg", cls: "hi-oc-1" },
-  { src: "/hero-portrait.jpg", cls: "hi-oc-2" },
+  { src: "/topic-ai.jpg", cls: "hi-oc-1" },
+  { src: "/hero-staircase.jpg", cls: "hi-oc-2" },
   { src: "/huddle-portrait.jpg", cls: "hi-oc-3" },
-  { src: "/hero-cafe.jpg", cls: "hi-oc-4" },
-  { src: "/topic-webdev.jpg", cls: "hi-oc-5" },
-  { src: "/auth-login.jpg", cls: "hi-oc-6" },
-  { src: "/hero-nothing.jpg", cls: "hi-oc-7" },
-  { src: "/auth-signup.jpg", cls: "hi-oc-8" },
-  { src: "/topic-tech.jpg", cls: "hi-oc-9" },
-  { src: "/hero-staircase.jpg", cls: "hi-oc-10" },
-  { src: "/topic-ai.jpg", cls: "hi-oc-11" },
+  { src: "/hero-portrait.jpg", cls: "hi-oc-4" },
+  { src: "/hero-ceramics.jpg", cls: "hi-oc-5" },
+  { src: "/hero-flower.jpg", cls: "hi-oc-6" },
+  { src: "/hero-cafe.jpg", cls: "hi-oc-7" },
+  { src: "/auth-signup-people.jpg", cls: "hi-oc-8" },
+  { src: "/topic-webdev.jpg", cls: "hi-oc-9" },
+  { src: "/hero-glass.jpg", cls: "hi-oc-10" },
+  { src: "/topic-tech.jpg", cls: "hi-oc-11" },
 ];
 
 export default function InfinityHero() {

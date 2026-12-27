@@ -4,8 +4,6 @@ import { Alert, CircularProgress } from "@mui/material";
 import {
   Eye,
   EyeOff,
-  Sun,
-  Moon,
   ArrowLeft,
   CheckCircle2,
   Check,
@@ -35,7 +33,7 @@ function strengthMeta(score) {
 }
 
 export default function ResetPassword() {
-  const { setUser, notify, theme, toggleTheme } = useSession();
+  const { setUser, notify } = useSession();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
 
@@ -93,18 +91,6 @@ export default function ResetPassword() {
         <div className="auth-left-col">
           <div className="auth-top-bar">
             <Brand to="/" />
-            <button
-              type="button"
-              className="auth-icon-btn"
-              onClick={toggleTheme}
-              aria-label={
-                theme === "dark"
-                  ? "Switch to day mode"
-                  : "Switch to night mode"
-              }
-            >
-              {theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}
-            </button>
           </div>
 
           <div className="auth-form-inner">
