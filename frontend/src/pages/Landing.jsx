@@ -22,6 +22,11 @@ import {
   Trash2,
   KeyRound,
   Play,
+  Home,
+  Compass,
+  UserRound,
+  SquarePen,
+  Send,
 } from "lucide-react";
 import { Brand, Avatar } from "../components/Identity";
 import { api, ago, imageSrc } from "../services/api";
@@ -279,6 +284,36 @@ function Reveal({ children, className = "" }) {
 }
 
 function TheaterVisual({ scene, samplePost }) {
+  const [draft, setDraft] = useState(
+    "Just uploaded our updated design notes — curious which layout direction feels strongest.",
+  );
+  const [attach, setAttach] = useState("photo");
+  const [liked, setLiked] = useState(false);
+  const [chatPeer, setChatPeer] = useState("maya_lin");
+  const [msgInput, setMsgInput] = useState("");
+  const [chatLogs, setChatLogs] = useState({
+    maya_lin: [
+      { from: "in", text: "Hey! Loved the notes in your latest thread." },
+      { from: "out", text: "Appreciate that — glad they were helpful!" },
+    ],
+    arjun_dev: [
+      { from: "in", text: "Are you sharing the slide deck after the review?" },
+      { from: "out", text: "Yep, uploading it as a PDF post later today." },
+    ],
+  });
+  const [profileTab, setProfileTab] = useState("posts");
+
+  const sendDemoMessage = (e) => {
+    e.preventDefault();
+    const text = msgInput.trim();
+    if (!text) return;
+    setChatLogs((prev) => ({
+      ...prev,
+      [chatPeer]: [...(prev[chatPeer] || []), { from: "out", text }],
+    }));
+    setMsgInput("");
+  };
+
   if (scene === 0) {
     return (
       <div className="hf-scene hf-scene-box" key="express">
@@ -286,23 +321,41 @@ function TheaterVisual({ scene, samplePost }) {
           <Avatar name="you" size={34} />
           <div className="hf-person-meta">
             <strong>@you</strong>
-            <span>Composer demonstration</span>
+            <span>Interactive composer demo</span>
           </div>
+          <span style={{ marginLeft: "auto", fontSize: "0.74rem", color: "var(--hf-muted)" }}>
+            {draft.length} / 2000
+          </span>
         </div>
-        <div className="hf-scene-input">
-          Just uploaded our updated design notes — curious which layout direction feels strongest for the feed.
-        </div>
+        <textarea
+          className="hf-pt-textarea"
+          value={draft}
+          onChange={(e) => setDraft(e.target.value.slice(0, 2000))}
+          aria-label="Try composing a sample post"
+        />
         <div className="hf-scene-bar">
-          <span className="hf-scene-chip"><ImageIcon size={14} /> Photo</span>
-          <span className="hf-scene-chip"><Video size={14} /> Video</span>
-          <span className="hf-scene-chip"><FileText size={14} /> PDF</span>
-          <span className="hf-scene-send">Publish post</span>
+          {[
+            { id: "photo", label: "Photo", Icon: ImageIcon },
+            { id: "video", label: "Video", Icon: Video },
+            { id: "pdf", label: "PDF", Icon: FileText },
+          ].map(({ id, label, Icon }) => (
+            <button
+              key={id}
+              type="button"
+              className={`hf-pt-attach-btn ${attach === id ? "is-active" : ""}`}
+              onClick={() => setAttach(id)}
+            >
+              <Icon size={14} /> {label}
+            </button>
+          ))}
+          <span className="hf-scene-send">Publish</span>
         </div>
       </div>
     );
   }
   if (scene === 1) {
     const media = extractMedia(samplePost);
+    const baseLikes = samplePost?.likeCount ?? 0;
     return (
       <div className="hf-scene hf-scene-box" key="discover">
         <div className="hf-person-row" style={{ marginBottom: 10 }}>
@@ -324,12 +377,19 @@ function TheaterVisual({ scene, samplePost }) {
             src={media}
             alt="Community post preview"
             className="hf-eco-img"
-            style={{ height: 190, marginBottom: 0 }}
+            style={{ height: 195, marginBottom: 0 }}
             loading="lazy"
           />
         )}
         <div className="hf-node-foot">
-          <span><Heart size={14} /> {samplePost?.likeCount ?? 0}</span>
+          <button
+            type="button"
+            className={`hf-pt-like-btn ${liked ? "is-liked" : ""}`}
+            onClick={() => setLiked((v) => !v)}
+          >
+            <Heart size={14} fill={liked ? "currentColor" : "none"} />
+            {baseLikes + (liked ? 1 : 0)}
+          </button>
           <span><MessageCircle size={14} /> {samplePost?.commentCount ?? 0}</span>
           <span><Bookmark size={14} /> Save</span>
         </div>
@@ -337,25 +397,44 @@ function TheaterVisual({ scene, samplePost }) {
     );
   }
   if (scene === 2) {
+    const activeMsgs = chatLogs[chatPeer] || [];
     return (
       <div className="hf-scene hf-chat-shell-mini" key="connect">
-        <div className="hf-chat-list-mini" aria-hidden="true">
-          <div className="hf-chat-partner is-active">
-            <Avatar name="maya" size={26} />
-            <span>@maya_lin</span>
-          </div>
-          <div className="hf-chat-partner">
-            <Avatar name="arjun" size={26} />
-            <span>@arjun_dev</span>
-          </div>
+        <div className="hf-chat-list-mini">
+          {["maya_lin", "arjun_dev"].map((peer) => (
+            <button
+              key={peer}
+              type="button"
+              className={`hf-chat-partner ${chatPeer === peer ? "is-active" : ""}`}
+              style={{ border: chatPeer === peer ? "1px solid var(--hf-border)" : "1px solid transparent", background: chatPeer === peer ? "var(--hf-elevated)" : "transparent", color: "var(--hf-text)", cursor: "pointer", width: "100%", textAlign: "left" }}
+              onClick={() => setChatPeer(peer)}
+            >
+              <Avatar name={peer} size={26} />
+              <span>@{peer}</span>
+            </button>
+          ))}
         </div>
-        <div>
-          <div className="hf-chat-bubble in">Hey! Loved the notes in your latest thread.</div>
-          <div className="hf-chat-bubble out">Appreciate that — glad they were helpful!</div>
-          <div className="hf-chat-bubble in">Are you posting the slide deck next week?</div>
-          <span style={{ fontSize: "0.7rem", color: "var(--hf-muted)" }}>
-            Sample conversation · Private in the real app
-          </span>
+        <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", minHeight: 240 }}>
+          <div>
+            {activeMsgs.map((m, i) => (
+              <div key={i} className={`hf-chat-bubble ${m.from}`}>
+                {m.text}
+              </div>
+            ))}
+          </div>
+          <form onSubmit={sendDemoMessage} className="hf-pt-chat-form">
+            <input
+              type="text"
+              className="hf-pt-chat-input"
+              value={msgInput}
+              onChange={(e) => setMsgInput(e.target.value)}
+              placeholder={`Message @${chatPeer}…`}
+              aria-label="Send sample message"
+            />
+            <button type="submit" className="hf-pt-chat-send" aria-label="Send">
+              <Send size={14} />
+            </button>
+          </form>
         </div>
       </div>
     );
@@ -367,16 +446,32 @@ function TheaterVisual({ scene, samplePost }) {
         <div className="hf-profile-ring">H.</div>
         <span className="hf-scene-chip">Edit profile</span>
       </div>
-      <div style={{ padding: "0 14px 8px" }}>
-        <strong style={{ display: "block", fontSize: "1.05rem" }}>Your Name</strong>
+      <div style={{ padding: "0 14px 4px" }}>
+        <strong style={{ display: "block", fontSize: "1.08rem" }}>Your Name</strong>
         <span style={{ fontSize: "0.82rem", color: "var(--hf-muted)" }}>
           @yourhandle · Designer &amp; curious builder
         </span>
-        <div className="hf-activity-topics" style={{ marginTop: 12 }}>
-          <span className="hf-topic-pill">Posts</span>
-          <span className="hf-topic-pill">Media</span>
-          <span className="hf-topic-pill">Documents</span>
+        <div className="hf-pt-profile-tabs" role="tablist" aria-label="Profile tabs preview">
+          {["posts", "media", "documents"].map((t) => (
+            <button
+              key={t}
+              type="button"
+              role="tab"
+              aria-selected={profileTab === t}
+              className={`hf-pt-profile-tab ${profileTab === t ? "is-active" : ""}`}
+              onClick={() => setProfileTab(t)}
+            >
+              {t.charAt(0).toUpperCase() + t.slice(1)}
+            </button>
+          ))}
         </div>
+        <p style={{ margin: "12px 0 0", fontSize: "0.84rem", color: "var(--hf-muted)" }}>
+          {profileTab === "posts"
+            ? "Your latest thoughts, threads and updates appear here."
+            : profileTab === "media"
+              ? "All uploaded photos and videos collected in a clean visual grid."
+              : "Shared PDF slide decks and downloadable files organized in one place."}
+        </p>
       </div>
     </div>
   );
@@ -821,18 +916,18 @@ export default function Landing() {
               <p>Designed for expression, discovery and meaningful connection.</p>
             </Reveal>
 
-            <div className="hf-theater-grid">
-              <div className="hf-theater-rail" role="tablist" aria-label="Product scenes">
+            <div className="hf-pt-shell">
+              <div className="hf-pt-rail" role="tablist" aria-label="Product scenes">
                 {STORY_SCENES.map((s, idx) => (
                   <button
                     key={s.id}
                     type="button"
                     role="tab"
                     aria-selected={activeScene === idx}
-                    className={`hf-theater-btn ${activeScene === idx ? "is-active" : ""}`}
+                    className={`hf-pt-step ${activeScene === idx ? "is-active" : ""}`}
                     onClick={() => setActiveScene(idx)}
                   >
-                    <span className="hf-story-num" style={{ marginBottom: 0 }}>{s.num}</span>
+                    <span className="hf-pt-step-num">{s.num}</span>
                     <strong>{s.title}</strong>
                     <p>{s.desc}</p>
                   </button>
@@ -840,13 +935,51 @@ export default function Landing() {
               </div>
 
               <div className="hf-story-stage-wrap">
-                <div className="hf-story-stage" style={{ minHeight: 430 }}>
-                  <span className="hf-story-label">
-                    {activeScene === 1 && curated.photoPost
-                      ? "Live community sample"
-                      : "Interactive demonstration"}
-                  </span>
-                  <TheaterVisual scene={activeScene} samplePost={curated.photoPost} />
+                <div className="hf-pt-window">
+                  <div className="hf-pt-chrome">
+                    <div className="hf-pt-dots" aria-hidden="true">
+                      <span />
+                      <span />
+                      <span />
+                    </div>
+                    <span className="hf-pt-url">
+                      huddle.app/{["compose", "feed", "chat", "profile"][activeScene]}
+                    </span>
+                    <span className="hf-pt-tag">
+                      {activeScene === 1 && curated.photoPost
+                        ? "Live feed sample"
+                        : "Interactive demo"}
+                    </span>
+                  </div>
+
+                  <div className="hf-pt-body">
+                    <div className="hf-pt-sidebar" aria-label="App window navigation">
+                      <div className="hf-pt-logo-mini">
+                        H<span>.</span>
+                      </div>
+                      {[
+                        { idx: 0, label: "Compose", Icon: SquarePen },
+                        { idx: 1, label: "Feed", Icon: Home },
+                        { idx: 1, label: "Explore", Icon: Compass },
+                        { idx: 2, label: "Chat", Icon: MessageCircle },
+                        { idx: 3, label: "Profile", Icon: UserRound },
+                      ].map(({ idx, label, Icon }) => (
+                        <button
+                          key={label}
+                          type="button"
+                          className={`hf-pt-nav-icon ${activeScene === idx && label !== "Explore" ? "is-active" : ""}`}
+                          aria-label={`Show ${label} scene`}
+                          onClick={() => setActiveScene(idx)}
+                        >
+                          <Icon size={17} />
+                        </button>
+                      ))}
+                    </div>
+
+                    <div className="hf-pt-stage">
+                      <TheaterVisual scene={activeScene} samplePost={curated.photoPost} />
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
