@@ -324,6 +324,10 @@ test("forgot password and reset password flow", async () => {
     const login = await client.post("/api/auth/login").set(header).send(credentials).expect(200);
     const oldCookie = login.headers["set-cookie"][0].split(";")[0];
 
+    // Clear the automatic welcome email triggered by registration
+    await new Promise((r) => setTimeout(r, 50));
+    sentEmails.length = 0;
+
     // Unknown email returns same generic 200 and sends zero emails
     const missingRes = await request(app)
       .post("/api/auth/forgot-password")
@@ -547,6 +551,83 @@ test("google sign-in creates, links and validates accounts safely", async () => 
     assert.deepEqual(collections, ["posts", "users"]);
   } finally {
     globalThis.fetch = originalFetch;
+    if (prevClientId === undefined) delete process.env.GOOGLE_CLIENT_ID;
+    else process.env.GOOGLE_CLIENT_ID = prevClientId;
+  }
+});
+
+test("welcome email dispatches on register and first google sign-in", async () => {
+  const originalFetch = globalThis.fetch;
+  const prevKey = process.env.BREVO_API_KEY;
+  const prevEmail = process.env.BREVO_SENDER_EMAIL;
+  const prevName = process.env.BREVO_SENDER_NAME;
+  const prevClientId = process.env.GOOGLE_CLIENT_ID;
+  const sentEmails = [];
+
+  process.env.BREVO_API_KEY = "xkeysib-test-key";
+  process.env.BREVO_SENDER_EMAIL = "no-reply@huddle.test";
+  process.env.BREVO_SENDER_NAME = "Huddle";
+  process.env.GOOGLE_CLIENT_ID = "1234567890-huddle.apps.googleusercontent.com";
+
+  globalThis.fetch = async (url, options = {}) => {
+    const u = String(url);
+    if (u.startsWith("https://api.brevo.com/v3/smtp/email")) {
+      sentEmails.push(JSON.parse(options.body));
+      return new Response(JSON.stringify({ messageId: "<welcome@brevo>" }), {
+        status: 201,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+    if (u.startsWith("https://oauth2.googleapis.com/tokeninfo")) {
+      return new Response(
+        JSON.stringify({
+          sub: "google_welcome_sub",
+          aud: process.env.GOOGLE_CLIENT_ID,
+          iss: "https://accounts.google.com",
+          email: "welcomegoogle@example.test",
+          email_verified: "true",
+          name: "Welcome User",
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      );
+    }
+    return originalFetch(url, options);
+  };
+
+  try {
+    await request(app)
+      .post("/api/auth/register")
+      .set(header)
+      .send({
+        username: "welcomemember",
+        email: "welcomemember@example.test",
+        password: randomBytes(12).toString("hex"),
+      })
+      .expect(201);
+
+    await request(app)
+      .post("/api/auth/google")
+      .set(header)
+      .send({ credential: "w".repeat(32) })
+      .expect(200);
+
+    // Wait briefly for fire-and-forget email promises to settle
+    await new Promise((r) => setTimeout(r, 150));
+
+    assert.equal(sentEmails.length, 2);
+    assert.equal(sentEmails[0].to[0].email, "welcomemember@example.test");
+    assert.match(sentEmails[0].subject, /Welcome to Huddle/i);
+    assert.match(sentEmails[0].htmlContent, /@welcomemember/);
+    assert.equal(sentEmails[1].to[0].email, "welcomegoogle@example.test");
+    assert.match(sentEmails[1].htmlContent, /Welcome User/);
+  } finally {
+    globalThis.fetch = originalFetch;
+    if (prevKey === undefined) delete process.env.BREVO_API_KEY;
+    else process.env.BREVO_API_KEY = prevKey;
+    if (prevEmail === undefined) delete process.env.BREVO_SENDER_EMAIL;
+    else process.env.BREVO_SENDER_EMAIL = prevEmail;
+    if (prevName === undefined) delete process.env.BREVO_SENDER_NAME;
+    else process.env.BREVO_SENDER_NAME = prevName;
     if (prevClientId === undefined) delete process.env.GOOGLE_CLIENT_ID;
     else process.env.GOOGLE_CLIENT_ID = prevClientId;
   }

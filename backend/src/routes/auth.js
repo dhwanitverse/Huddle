@@ -4,7 +4,7 @@ import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { rateLimit } from "express-rate-limit";
 import { User } from "../models/index.js";
-import { sendPasswordResetEmail } from "../services/email.js";
+import { sendPasswordResetEmail, sendWelcomeEmail } from "../services/email.js";
 import {
   cookieOptions,
   issue,
@@ -54,6 +54,9 @@ auth.post("/register", limit, async (req, res) => {
     username: data.username,
     email: data.email,
     passwordHash: await bcrypt.hash(data.password, 12),
+  });
+  sendWelcomeEmail({ to: data.email, username: data.username }).catch((err) => {
+    console.warn("[Huddle Email] Welcome email skipped:", err.message);
   });
   res.status(201).json({ data: { registered: true } });
 });
@@ -146,6 +149,13 @@ auth.post("/google", limit, async (req, res) => {
         googleId,
         displayName: info.name ? String(info.name).slice(0, 60) : "",
         avatarUrl: info.picture ? String(info.picture) : undefined,
+      });
+      sendWelcomeEmail({
+        to: normalizedEmail,
+        username,
+        displayName: user.displayName,
+      }).catch((err) => {
+        console.warn("[Huddle Email] Welcome email skipped:", err.message);
       });
     }
   }

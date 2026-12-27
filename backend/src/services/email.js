@@ -24,7 +24,7 @@ function parseSender() {
   return { name: "Huddle", email: rawFrom };
 }
 
-export async function sendPasswordResetEmail({ to, username, resetUrl }) {
+async function sendBrevoEmail({ to, name, subject, textContent, htmlContent }) {
   const apiKey = process.env.BREVO_API_KEY?.trim();
   const sender = parseSender();
 
@@ -37,6 +37,38 @@ export async function sendPasswordResetEmail({ to, username, resetUrl }) {
     );
   }
 
+  const response = await fetch("https://api.brevo.com/v3/smtp/email", {
+    method: "POST",
+    headers: {
+      "api-key": apiKey,
+      accept: "application/json",
+      "content-type": "application/json",
+    },
+    body: JSON.stringify({
+      sender,
+      to: [{ email: to, name: name || to }],
+      subject,
+      textContent,
+      htmlContent,
+    }),
+  });
+
+  if (!response.ok) {
+    const body = await response.text().catch(() => "");
+    console.error(
+      `[Huddle Email] Brevo API error (${response.status}):`,
+      body.slice(0, 300),
+    );
+    throw Object.assign(
+      new Error("Unable to send email right now. Please try again later."),
+      { status: 502, code: "EMAIL_DELIVERY_FAILED" },
+    );
+  }
+
+  return { delivered: true, mode: "brevo" };
+}
+
+export async function sendPasswordResetEmail({ to, username, resetUrl }) {
   const subject = "Reset your Huddle password";
   const textContent = [
     `Hi @${username},`,
@@ -92,35 +124,120 @@ export async function sendPasswordResetEmail({ to, username, resetUrl }) {
 </html>
   `.trim();
 
-  const response = await fetch("https://api.brevo.com/v3/smtp/email", {
-    method: "POST",
-    headers: {
-      "api-key": apiKey,
-      accept: "application/json",
-      "content-type": "application/json",
-    },
-    body: JSON.stringify({
-      sender,
-      to: [{ email: to, name: username }],
-      subject,
-      textContent,
-      htmlContent,
-    }),
+  return sendBrevoEmail({ to, name: username, subject, textContent, htmlContent });
+}
+
+export async function sendWelcomeEmail({ to, username, displayName }) {
+  const clientUrl = (process.env.CLIENT_URL || "http://localhost:5173").replace(
+    /\/$/,
+    "",
+  );
+  const feedUrl = `${clientUrl}/feed`;
+  const profileUrl = `${clientUrl}/profile`;
+  const greetingName = displayName?.trim() || `@${username}`;
+
+  const subject = "Welcome to Huddle! 🎉";
+  const textContent = [
+    `Welcome to Huddle, ${greetingName}!`,
+    "",
+    `Your account (@${username}) is ready. We're glad you're here.`,
+    "",
+    "Here's what you can do first:",
+    "- Share your first post with text, photos, videos, or PDF slides",
+    "- Explore topics and follow conversations from the community",
+    "- Customize your profile with a photo and 3:1 cover banner",
+    "- Chat directly with other Huddle members",
+    "",
+    `Open your feed: ${feedUrl}`,
+    `Customize your profile: ${profileUrl}`,
+    "",
+    "— The Huddle Team",
+  ].join("\n");
+
+  const safeGreeting = escapeHtml(greetingName);
+  const safeUsername = escapeHtml(username);
+  const safeFeedUrl = escapeHtml(feedUrl);
+  const safeProfileUrl = escapeHtml(profileUrl);
+
+  const htmlContent = `
+<!DOCTYPE html>
+<html lang="en">
+  <body style="margin:0;padding:24px 12px;background:#f4f6f9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#111827;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:540px;margin:0 auto;background:#ffffff;border:1px solid #e5e7eb;border-radius:16px;overflow:hidden;">
+      <tr>
+        <td style="padding:28px 28px 22px;background:#0f172a;background-image:linear-gradient(135deg,#0f172a 0%,#1e3a8a 100%);">
+          <div style="font-size:26px;font-weight:800;letter-spacing:-0.03em;color:#ffffff;margin-bottom:14px;">
+            Huddle<span style="color:#60a5fa;">.</span>
+          </div>
+          <h1 style="font-size:24px;font-weight:700;line-height:1.25;margin:0 0 8px;color:#ffffff;">
+            Welcome to the community, ${safeGreeting}!
+          </h1>
+          <p style="font-size:14px;line-height:1.55;margin:0;color:#dbeafe;">
+            Your account <strong>@${safeUsername}</strong> is all set and ready to go.
+          </p>
+        </td>
+      </tr>
+      <tr>
+        <td style="padding:26px 28px 28px;">
+          <p style="font-size:14px;line-height:1.6;color:#374151;margin:0 0 18px;">
+            Huddle is where thoughtful conversations happen — share ideas, photos, videos, documents, and connect directly with builders and creators.
+          </p>
+
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;margin-bottom:22px;">
+            <tr>
+              <td style="padding:14px 18px;border-bottom:1px solid #e2e8f0;">
+                <strong style="font-size:13px;color:#0f172a;display:block;margin-bottom:2px;">1. Publish your first post</strong>
+                <span style="font-size:12.5px;color:#64748b;">Share text, photos, MP4/WebM videos, or PDF slide decks right from the feed.</span>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:14px 18px;border-bottom:1px solid #e2e8f0;">
+                <strong style="font-size:13px;color:#0f172a;display:block;margin-bottom:2px;">2. Explore trending topics</strong>
+                <span style="font-size:12.5px;color:#64748b;">Use the topic bar and Explore page to discover new discussions and members.</span>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:14px 18px;">
+                <strong style="font-size:13px;color:#0f172a;display:block;margin-bottom:2px;">3. Make your profile yours</strong>
+                <span style="font-size:12.5px;color:#64748b;">Add your avatar, bio, and crop a 3:1 cover banner anytime from your profile page.</span>
+              </td>
+            </tr>
+          </table>
+
+          <table role="presentation" cellspacing="0" cellpadding="0" style="margin-bottom:20px;">
+            <tr>
+              <td style="padding-right:10px;">
+                <a href="${safeFeedUrl}" style="display:inline-block;background:#2563EB;color:#ffffff;text-decoration:none;font-weight:600;font-size:14px;padding:12px 22px;border-radius:10px;">
+                  Open Huddle
+                </a>
+              </td>
+              <td>
+                <a href="${safeProfileUrl}" style="display:inline-block;background:#ffffff;color:#0f172a;text-decoration:none;font-weight:600;font-size:14px;padding:11px 20px;border-radius:10px;border:1px solid #d1d5db;">
+                  Edit profile
+                </a>
+              </td>
+            </tr>
+          </table>
+
+          <hr style="border:none;border-top:1px solid #e5e7eb;margin:20px 0 14px;" />
+          <p style="font-size:12px;line-height:1.5;color:#6b7280;margin:0;">
+            You received this email because you just created a Huddle account with this address.
+            If that wasn&apos;t you, please ignore this message.
+          </p>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
+  `.trim();
+
+  return sendBrevoEmail({
+    to,
+    name: displayName || username,
+    subject,
+    textContent,
+    htmlContent,
   });
-
-  if (!response.ok) {
-    const body = await response.text().catch(() => "");
-    console.error(
-      `[Huddle Email] Brevo API error (${response.status}):`,
-      body.slice(0, 300),
-    );
-    throw Object.assign(
-      new Error("Unable to send reset email right now. Please try again later."),
-      { status: 502, code: "EMAIL_DELIVERY_FAILED" },
-    );
-  }
-
-  return { delivered: true, mode: "brevo" };
 }
 
 function escapeHtml(value) {
