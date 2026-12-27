@@ -129,26 +129,34 @@ auth.post("/google", limit, async (req, res) => {
   const normalizedEmail = String(info.email).trim().toLowerCase();
   const googleId = String(info.sub).trim();
 
+  const googlePicture = info.picture ? String(info.picture).trim() : "";
+  const googleName = info.name ? String(info.name).trim().slice(0, 60) : "";
+
   let user = await User.findOne({ googleId }).select("+googleId");
   if (!user) {
     user = await User.findOne({ email: normalizedEmail }).select("+googleId");
     if (user) {
       const updates = { googleId };
-      if (!user.avatarUrl && info.picture) updates.avatarUrl = String(info.picture);
-      if (!user.displayName && info.name) updates.displayName = String(info.name).slice(0, 60);
+      if (
+        googlePicture &&
+        (!user.avatarUrl || user.avatarUrl.includes("googleusercontent.com"))
+      ) {
+        updates.avatarUrl = googlePicture;
+      }
+      if (!user.displayName && googleName) updates.displayName = googleName;
       user = await User.findByIdAndUpdate(
         user._id,
         { $set: updates },
         { returnDocument: "after" },
       );
     } else {
-      const username = await uniqueGoogleUsername(normalizedEmail, info.name);
+      const username = await uniqueGoogleUsername(normalizedEmail, googleName);
       user = await User.create({
         username,
         email: normalizedEmail,
         googleId,
-        displayName: info.name ? String(info.name).slice(0, 60) : "",
-        avatarUrl: info.picture ? String(info.picture) : undefined,
+        displayName: googleName,
+        avatarUrl: googlePicture || undefined,
       });
       sendWelcomeEmail({
         to: normalizedEmail,
@@ -157,6 +165,23 @@ auth.post("/google", limit, async (req, res) => {
       }).catch((err) => {
         console.warn("[Huddle Email] Welcome email skipped:", err.message);
       });
+    }
+  } else {
+    const updates = {};
+    if (
+      googlePicture &&
+      (!user.avatarUrl || user.avatarUrl.includes("googleusercontent.com")) &&
+      user.avatarUrl !== googlePicture
+    ) {
+      updates.avatarUrl = googlePicture;
+    }
+    if (!user.displayName && googleName) updates.displayName = googleName;
+    if (Object.keys(updates).length > 0) {
+      user = await User.findByIdAndUpdate(
+        user._id,
+        { $set: updates },
+        { returnDocument: "after" },
+      );
     }
   }
 

@@ -68,6 +68,25 @@ async function sendBrevoEmail({ to, name, subject, textContent, htmlContent }) {
   return { delivered: true, mode: "brevo" };
 }
 
+function brandLogoMarkup({ dark = false } = {}) {
+  const boxBg = dark ? "#09090B" : "#0f172a";
+  const boxBorder = dark ? "1px solid rgba(255,255,255,0.18)" : "none";
+  const wordColor = dark ? "#FFFFFF" : "#0f172a";
+  const dotColor = dark ? "#60a5fa" : "#2563EB";
+  return `
+    <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="border-collapse:collapse;">
+      <tr>
+        <td width="40" height="40" align="center" valign="middle" style="width:40px;height:40px;background:${boxBg};border:${boxBorder};border-radius:11px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;font-size:20px;font-weight:800;letter-spacing:-0.04em;color:#FFFFFF;line-height:40px;">
+          H<span style="color:#2563EB;">.</span>
+        </td>
+        <td valign="middle" style="padding-left:11px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;font-size:24px;font-weight:800;letter-spacing:-0.03em;color:${wordColor};line-height:1;">
+          Huddle<span style="color:${dotColor};">.</span>
+        </td>
+      </tr>
+    </table>
+  `.trim();
+}
+
 export async function sendPasswordResetEmail({ to, username, resetUrl }) {
   const subject = "Reset your Huddle password";
   const textContent = [
@@ -93,9 +112,7 @@ export async function sendPasswordResetEmail({ to, username, resetUrl }) {
     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:520px;margin:0 auto;background:#ffffff;border:1px solid #e5e7eb;border-radius:14px;overflow:hidden;">
       <tr>
         <td style="padding:28px 28px 8px;">
-          <div style="font-size:26px;font-weight:800;letter-spacing:-0.03em;color:#0f172a;">
-            Huddle<span style="color:#2563EB;">.</span>
-          </div>
+          ${brandLogoMarkup({ dark: false })}
         </td>
       </tr>
       <tr>
@@ -166,8 +183,8 @@ export async function sendWelcomeEmail({ to, username, displayName }) {
     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:540px;margin:0 auto;background:#ffffff;border:1px solid #e5e7eb;border-radius:16px;overflow:hidden;">
       <tr>
         <td style="padding:28px 28px 22px;background:#0f172a;background-image:linear-gradient(135deg,#0f172a 0%,#1e3a8a 100%);">
-          <div style="font-size:26px;font-weight:800;letter-spacing:-0.03em;color:#ffffff;margin-bottom:14px;">
-            Huddle<span style="color:#60a5fa;">.</span>
+          <div style="margin-bottom:16px;">
+            ${brandLogoMarkup({ dark: true })}
           </div>
           <h1 style="font-size:24px;font-weight:700;line-height:1.25;margin:0 0 8px;color:#ffffff;">
             Welcome to the community, ${safeGreeting}!

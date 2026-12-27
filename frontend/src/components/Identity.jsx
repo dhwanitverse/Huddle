@@ -41,6 +41,7 @@ export function Avatar({ name = "?", size = 36, src }) {
         src={imageSrc(src)}
         alt={`@${name}`}
         className="avatar avatar-img"
+        referrerPolicy="no-referrer"
         style={{ width: size, height: size, objectFit: "cover" }}
       />
     );
