@@ -81,14 +81,15 @@ export default function GoogleSignInButton({
         }
 
         btnRef.current.innerHTML = "";
-        const width = Math.min(400, Math.max(240, btnRef.current.offsetWidth || 360));
+        const rawWidth = Math.floor(btnRef.current.getBoundingClientRect().width);
+        const width = Math.min(360, Math.max(220, rawWidth || 320));
         google.accounts.id.renderButton(btnRef.current, {
           type: "standard",
           theme: theme === "dark" ? "filled_black" : "outline",
           size: "large",
           text,
-          shape: "rectangular",
-          logo_alignment: "center",
+          shape: "pill",
+          logo_alignment: "left",
           width,
         });
       })

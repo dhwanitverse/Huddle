@@ -455,11 +455,14 @@ button {
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
+  border-radius: 999px;
 }
 
 .auth-google-slot > div,
 .auth-google-slot iframe {
-  max-width: 100%;
+  max-width: 100% !important;
+  color-scheme: normal;
 }
 
 .auth-google-busy {
