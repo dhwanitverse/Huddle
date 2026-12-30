@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { Snackbar, Alert, ThemeProvider, createTheme, CssBaseline } from "@mui/material";
-import { api, errorText } from "../services/api";
+import { api } from "../services/api";
 
 const Context = createContext(null);
 export const useSession = () => useContext(Context);
@@ -75,8 +75,8 @@ export function Session({ children }) {
     api
       .get("/auth/me")
       .then((r) => setUser(r.data.data))
-      .catch((e) => {
-        if (e.response?.status !== 401) notify(errorText(e), "error");
+      .catch(() => {
+        setUser(null);
       })
       .finally(() => setReady(true));
     return () => api.interceptors.response.eject(token);

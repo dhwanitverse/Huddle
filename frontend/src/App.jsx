@@ -30,6 +30,7 @@ import {
 } from "lucide-react";
 import { Brand, Avatar } from "./components/Identity";
 import RightSidebar from "./components/RightSidebar";
+import SiteLoader from "./components/SiteLoader";
 import { useSession } from "./context/Session";
 import { api, ago, errorText } from "./services/api";
 import Landing from "./pages/Landing";
@@ -447,14 +448,17 @@ function Protected({ children }) {
 
 export default function App() {
   const composerRef = useRef(null);
+  const [siteReady, setSiteReady] = useState(false);
   const focusComposer = () => {
     composerRef.current?.focus();
     composerRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
   };
 
   return (
-    <Routes>
-      <Route path="/" element={<Landing />} />
+    <>
+      <SiteLoader onReady={() => setSiteReady(true)} />
+      <Routes>
+        <Route path="/" element={<Landing loaderReady={siteReady} />} />
       <Route path="/login" element={<AuthSlide />} />
       <Route path="/signup" element={<AuthSlide />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
@@ -541,7 +545,8 @@ export default function App() {
           </AppShell>
         }
       />
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </>
   );
 }
